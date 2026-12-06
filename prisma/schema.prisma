@@ -1,0 +1,148 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum DuelStatus {
+  WAITING
+  COMPLETE
+  EXPIRED
+}
+
+model Profile {
+  id          String       @id @default(cuid())
+  handle      String       @unique
+  xp          Int          @default(0)
+  streak      Int          @default(0)
+  lastActive  DateTime?    @db.Date
+  createdAt   DateTime     @default(now())
+  attempts    Attempt[]
+  progress    LevelProgress[]
+  badges      UserBadge[]
+  entries     DuelEntry[]
+
+  @@index([xp, createdAt])
+  @@map("profiles")
+}
+
+model Territory {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  title       String
+  description String
+  outcome     String   @db.Text
+  duration    String?
+  order       Int
+  archivedAt  DateTime?
+  levels      Level[]
+
+  @@index([order])
+  @@index([archivedAt])
+  @@map("territories")
+}
+
+model Level {
+  id          String          @id @default(cuid())
+  territoryId String
+  territory   Territory       @relation(fields: [territoryId], references: [id], onDelete: Cascade)
+  sourceId    String?
+  title       String
+  objective   String
+  lesson      String          @db.Text
+  example     String          @db.Text
+  exercise    String          @db.Text
+  correction  String          @db.Text
+  order       Int
+  archivedAt  DateTime?
+  attempts    Attempt[]
+  progress    LevelProgress[]
+
+  @@unique([territoryId, sourceId])
+  @@index([territoryId, order])
+  @@index([archivedAt])
+  @@map("levels")
+}
+
+model LevelProgress {
+  profileId String
+  levelId   String
+  bestScore Int      @default(0)
+  completedAt DateTime?
+  updatedAt DateTime @updatedAt
+  profile   Profile  @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  level     Level    @relation(fields: [levelId], references: [id], onDelete: Cascade)
+
+  @@id([profileId, levelId])
+  @@index([profileId, completedAt])
+  @@map("level_progress")
+}
+
+model Attempt {
+  id        String   @id @default(cuid())
+  profileId String
+  levelId   String
+  profile   Profile  @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  level     Level    @relation(fields: [levelId], references: [id], onDelete: Cascade)
+  prompt    String   @db.VarChar(1200)
+  score     Int
+  criteria  Json
+  feedback  Json
+  xpAwarded Int      @default(0)
+  createdAt DateTime @default(now())
+
+  @@index([profileId, createdAt])
+  @@index([levelId, score])
+  @@map("attempts")
+}
+
+model Badge {
+  id          String      @id @default(cuid())
+  slug        String      @unique
+  name        String
+  description String
+  users       UserBadge[]
+
+  @@map("badges")
+}
+
+model UserBadge {
+  profileId String
+  badgeId   String
+  earnedAt  DateTime @default(now())
+  profile   Profile  @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  badge     Badge    @relation(fields: [badgeId], references: [id], onDelete: Cascade)
+
+  @@id([profileId, badgeId])
+  @@map("user_badges")
+}
+
+model Duel {
+  id        String      @id @default(cuid())
+  code      String      @unique
+  objective String
+  status    DuelStatus  @default(WAITING)
+  expiresAt DateTime
+  createdAt DateTime    @default(now())
+  entries   DuelEntry[]
+
+  @@index([status, expiresAt])
+  @@map("duels")
+}
+
+model DuelEntry {
+  duelId    String
+  profileId String
+  prompt    String   @db.VarChar(1200)
+  score     Int      @default(0)
+  createdAt DateTime @default(now())
+  duel      Duel     @relation(fields: [duelId], references: [id], onDelete: Cascade)
+  profile   Profile  @relation(fields: [profileId], references: [id], onDelete: Cascade)
+
+  @@id([duelId, profileId])
+  @@index([profileId, createdAt])
+  @@map("duel_entries")
+}

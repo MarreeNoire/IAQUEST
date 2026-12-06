@@ -1,0 +1,11 @@
+node_modules/
+.next/
+src/generated/prisma/
+.env
+.env.*
+!.env.example
+coverage/
+*.tsbuildinfo
+.data/
+supabase/.temp/
+*.log

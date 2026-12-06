@@ -1,0 +1,1 @@
+ALTER TABLE "levels" ADD COLUMN IF NOT EXISTS "academy_url" TEXT;

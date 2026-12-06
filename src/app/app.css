@@ -1,0 +1,39 @@
+.game-world :focus-visible{outline-color:#E2B54E}
+.join-code:focus-visible,.exercise textarea:focus-visible{outline-color:#78513A}
+.game-button-green{background:#294237}
+.scene-viewport{transition:none}
+@media(max-width:760px){.save-state{grid-column:1/-1;grid-row:2;justify-self:start}.resource-strip{grid-row:3}}
+.save-error{border-color:#E1A184;background:#592F26;color:#FFF2E6}.resource{grid-template-columns:1fr;grid-template-rows:auto auto;min-width:80px;gap:2px}.resource-name{font-size:10px}.resource strong{font-size:13px}.service-state{padding:14px 16px;border:1px solid #AE8B50;background:#F3E6C6;color:#493829}.mission-kicker,.territory-kicker{margin:0 0 5px;color:#78513A;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}.character-count{margin:4px 0 12px;text-align:right;font-size:11px;color:#78513A}.mission-message{margin:12px 0;color:#294237;font-weight:700}.map-intro,.arena-intro{max-width:760px;margin:-5px 0 20px;color:#493829}.territory-progress{margin:8px 0 0;font-size:12px;font-weight:700}.level-complete{background:#294237!important;color:#FFF2D1!important}.map-return{display:inline-flex;margin-top:20px}.duel-textarea{display:block;width:100%;min-height:84px;margin:6px 0 14px;padding:10px;border:1px solid #AE8B50;background:#FFF8E8;color:#493829;resize:vertical}.app-panel label{display:block;margin-top:10px;font-weight:700}.duel-result{margin-top:18px}.duel-result ol{padding-left:20px}.profile-privacy{margin-top:24px;font-size:12px;color:#655745}
+.mission-criteria{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;padding:0;list-style:none}.mission-criteria li{padding:7px 9px;background:#E9DFC5;font-size:13px}.mission-criteria .criterion-complete{background:#D8E3D2;color:#294237}
+.lesson-card,.exercise-card{margin:0 0 16px;padding:16px 18px;border:1px solid #B69A64;background:#F8EFD9;box-shadow:inset 4px 0 #294237}.lesson-card h3,.exercise-card h3{margin-bottom:8px;font-size:18px}.lesson-card p,.exercise-card p{margin-bottom:8px}.lesson-example{margin-top:12px;padding:10px 12px;background:#EDE1C4}.lesson-example p{margin:4px 0 0}.exercise-card{background:#FFF7E6;box-shadow:inset 4px 0 #B5812E}.exercise-objective{padding-top:8px;border-top:1px solid #D5C49E;font-size:13px}.scoring-note{margin:8px 0 12px;font-size:12px;color:#655745}.worked-correction{margin:14px 0;padding:12px;border:1px solid #AE8B50;background:#F8EFD9}.worked-correction summary{cursor:pointer;font-weight:800}.worked-correction p{margin:10px 0 0}.course-outcome{margin-top:8px;padding:8px 10px;background:#F3E6C6;font-size:13px}
+@media(max-width:760px){.resource-strip{grid-row:auto}.resource{min-width:0;padding:4px 6px}.game-hud{flex-wrap:wrap;gap:8px}.game-brand{flex:1}.save-state{margin-left:0}.player-tile{padding-left:7px}.map-intro,.arena-intro{font-size:14px}.app-panel{padding:15px 0}}
+@media(max-width:375px){.resource-name{font-size:9px}.resource strong{font-size:11px}.resource{padding:4px 5px}}
+
+.course-lesson{max-width:900px;margin:0 auto;padding-bottom:40px}
+.course-lesson-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;margin:5px 0 22px;padding:18px 20px;background:#294237;color:#F3E6C6;border:3px ridge #AE8B50;box-shadow:4px 5px 0 #493829}
+.course-lesson-heading .mission-kicker{color:#D9B453}
+.course-lesson-heading h2{margin:0;font-size:clamp(25px,4vw,38px);line-height:1.12}
+.course-lesson-heading .challenge-time{flex:none;color:#493829;background:#E2B54E}
+.course-lesson-section{margin-bottom:15px}
+.course-lesson-section h3,.lesson-example h3{font-size:18px}
+.course-lesson-prose{max-width:74ch;font-size:16px;line-height:1.72}
+.course-lesson-prose p{white-space:pre-wrap;margin:0 0 13px}
+.course-lesson-prose p:last-child{margin-bottom:0}
+.lesson-example.course-lesson-section{padding:16px 18px;border:1px solid #AE8B50;background:#EADBB7;box-shadow:inset 4px 0 #9B784B}
+.lesson-example.course-lesson-section p{max-width:76ch;white-space:pre-wrap;line-height:1.6}
+.course-exercise>p{max-width:76ch;line-height:1.6;white-space:pre-wrap}
+.course-exercise form{margin-top:12px}
+.course-answer{display:block;width:100%;min-height:150px;margin:7px 0 10px;padding:13px 14px;border:2px solid #9B784B;background:#FFF8E8;color:#493829;font:inherit;line-height:1.55;resize:vertical}
+.course-answer:focus-visible{outline:3px solid #294237;outline-offset:2px}
+.course-answer-footer{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.course-answer-footer span,.course-lives{font-size:12px;color:#655745}
+.course-evaluation{margin-top:18px;padding-top:16px;border-top:1px solid #D5C49E}
+.course-score{display:flex;align-items:baseline;flex-wrap:wrap;gap:8px 12px;margin-bottom:10px}
+.course-score>span{font-weight:800}
+.course-score>strong{font:700 30px var(--font-plex),monospace;color:#294237}
+.course-score>strong small{font-size:13px}
+.course-score p{flex-basis:100%;margin:0;font-weight:700}
+.course-feedback{margin:12px 0 0;font-size:13px}
+.course-lesson-nav{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:22px;padding-top:17px;border-top:1px solid #AE8B50}
+.course-lesson-nav .game-button{min-height:42px;padding:10px 13px}
+@media(max-width:620px){.course-lesson-heading{flex-direction:column;padding:14px}.course-lesson-heading .challenge-time{align-self:flex-start}.course-lesson-nav{flex-wrap:wrap}.course-lesson-nav .game-button{width:100%;justify-content:center}.course-answer-footer{align-items:flex-start;flex-direction:column}.course-answer-footer .game-button{width:100%;justify-content:center}}

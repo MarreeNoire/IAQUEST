@@ -1,0 +1,28 @@
+import { z } from "zod";
+
+export const attemptInput = z.object({
+  levelId: z.string().min(1).max(80),
+  prompt: z.string().trim().min(1, "Écris une consigne avant de l’envoyer.").max(1200, "Ta consigne ne peut pas dépasser 1 200 caractères."),
+});
+
+export const createDuelInput = z.object({
+  objective: z.string().trim().min(12).max(280),
+  prompt: z.string().trim().min(1).max(1200),
+});
+
+export const joinDuelInput = z.object({ code: z.string().trim().toUpperCase().regex(/^[A-Z0-9]{5}$/), prompt: z.string().trim().min(1).max(1200) });
+
+export class RequestBodyError extends Error {
+  constructor(message: string, readonly status: number) { super(message); }
+}
+
+export async function readJson(request: Request) {
+  const text = await request.text();
+  if (Buffer.byteLength(text, "utf8") > 16_000) throw new RequestBodyError("La requête est trop volumineuse.", 413);
+  try { return JSON.parse(text) as unknown; }
+  catch { throw new RequestBodyError("Le contenu envoyé n’est pas un JSON valide.", 400); }
+}
+
+export function validationMessage(error: z.ZodError) {
+  return error.issues[0]?.message ?? "Vérifie les informations envoyées.";
+}
