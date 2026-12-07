@@ -1,10 +1,15 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { evaluatePrompt } from "@/lib/scoring";
-import { demo } from "@/config/demo";
+
+const challenge = {
+  objective: "Écris trois lignes pour relancer poliment un client qui n’a pas encore payé.",
+  weakPrompt: "écris un mail de relance",
+  improvedPrompt: "Écris à un client qui n’a pas réglé sa facture de mars. Garde un ton poli et ferme, trois lignes maximum. Signe Awa et tutoie-le.",
+};
 
 test("un prompt vague obtient une note basse et nomme les informations manquantes", () => {
-  const result = evaluatePrompt(demo.challenge.weakPrompt, demo.challenge.objective);
+  const result = evaluatePrompt(challenge.weakPrompt, challenge.objective);
 
   assert.equal(result.score, 16);
   assert.deepEqual(result.feedback, [
@@ -15,7 +20,7 @@ test("un prompt vague obtient une note basse et nomme les informations manquante
 });
 
 test("le prompt corrigé atteint 100 sur 100 sans retour manquant", () => {
-  const result = evaluatePrompt(demo.challenge.improvedPrompt, demo.challenge.objective);
+  const result = evaluatePrompt(challenge.improvedPrompt, challenge.objective);
 
   assert.equal(result.score, 100);
   assert.deepEqual(result.feedback, []);
@@ -32,7 +37,7 @@ test("les accents et les apostrophes ne changent pas la note", () => {
 });
 
 test("une consigne vide ne reçoit pas de points", () => {
-  const result = evaluatePrompt("   ", demo.challenge.objective);
+  const result = evaluatePrompt("   ", challenge.objective);
 
   assert.equal(result.score, 0);
   assert.equal(result.status, "empty");
@@ -41,7 +46,7 @@ test("une consigne vide ne reçoit pas de points", () => {
 });
 
 test("une réponse trop courte n’est pas notée", () => {
-  const result = evaluatePrompt("oui", demo.challenge.objective);
+  const result = evaluatePrompt("oui", challenge.objective);
 
   assert.equal(result.score, 0);
   assert.equal(result.status, "too-short");

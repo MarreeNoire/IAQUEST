@@ -58,10 +58,27 @@ Le seed n’installe que les badges. Sans `curriculum:sync`, la carte est vide.
 
 La landing reste accessible quand la base est absente. Les fonctions de jeu affichent alors un état d’indisponibilité au lieu de simuler une sauvegarde.
 
+## Déploiement
+
+Une base fraîche ne contient **aucun joueur** : le seed installe seulement les badges, puis la synchronisation installe le curriculum. Les variables `DATABASE_URL`, `SESSION_SECRET` (32 caractères minimum), `SUPABASE_URL` et `SUPABASE_PUBLISHABLE_KEY` doivent être fournies par la plateforme d’hébergement.
+
+```powershell
+npm ci
+npm run db:deploy
+npm run db:seed
+npm run curriculum:sync
+npm run build
+npm start
+```
+
+`db:deploy` applique les migrations sans le mode interactif de développement. `db:migrate` reste réservé au poste local. Pour repartir d’une base de test propre avant une mise en ligne, utiliser `npm run db:reset:players` : elle efface profils, tentatives, progression, badges gagnés, duels et compteurs, mais conserve le curriculum et le catalogue de badges.
+
 ## Commandes utiles
 
 - `npm run curriculum:sync` : importer le contenu publié depuis Supabase et régénérer l’index local.
 - `npm run db:setup:local` : migrer, installer les badges et synchroniser le contenu.
+- `npm run db:deploy` : appliquer les migrations sur la base de déploiement.
+- `npm run db:reset:players` : effacer toutes les données joueurs en conservant le contenu et les badges.
 - `npm run db:purge` : supprimer les duels de plus de 30 jours, marquer les salles expirées et retirer les profils invités inactifs depuis 90 jours. Les comptes sécurisés et les profils ayant encore des tentatives ou des duels récents sont conservés.
 - `npm run db:validate` : valider le schéma Prisma.
 - `npm run db:studio` : explorer une base configurée.
