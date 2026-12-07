@@ -5,7 +5,7 @@ import { evaluatePrompt } from "@/lib/scoring";
 const challenge = {
   objective: "Écris trois lignes pour relancer poliment un client qui n’a pas encore payé.",
   weakPrompt: "écris un mail de relance",
-  improvedPrompt: "Écris à un client qui n’a pas réglé sa facture de mars. Garde un ton poli et ferme, trois lignes maximum. Signe Awa et tutoie-le.",
+  improvedPrompt: "Écris à un client qui n’a pas réglé sa facture de mars. Garde un ton poli et ferme, trois lignes maximum. Termine par une formule de politesse et tutoie-le.",
 };
 
 test("un prompt vague obtient une note basse et nomme les informations manquantes", () => {

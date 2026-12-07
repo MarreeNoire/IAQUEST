@@ -71,7 +71,6 @@ export default function Home() {
       chapters={chapters}
       steps={steps}
       faq={faq}
-      legal={{ mentions: site.legal.mentions, privacy: site.legal.privacy, contact: site.legal.contact }}
     />
   );
 }

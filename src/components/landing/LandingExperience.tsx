@@ -23,7 +23,6 @@ type Props = {
   chapters: LandingChapter[];
   steps: LandingStep[];
   faq: LandingFaq[];
-  legal: { mentions: string; privacy: string; contact: string };
 };
 
 /** États de scène atteints au fil des chapitres. */
@@ -51,7 +50,7 @@ function splitWords(element: HTMLElement) {
   return Array.from(element.querySelectorAll<HTMLElement>(".xp-word"));
 }
 
-export function LandingExperience({ siteName, courseCount, lessonCount, courses, chapters, steps, faq, legal }: Props) {
+export function LandingExperience({ siteName, courseCount, lessonCount, courses, chapters, steps, faq }: Props) {
   const rootRef = useRef<HTMLDivElement>(null);
   const [stage, setStage] = useState<{ quality: "low" | "high" } | null>(null);
 
@@ -396,11 +395,6 @@ export function LandingExperience({ siteName, courseCount, lessonCount, courses,
 
       <footer className="xp-footer">
         <Link href="/" className="xp-logo"><span className="xp-logo-mark" aria-hidden="true">P</span><span>{siteName}</span></Link>
-        <nav aria-label="Liens légaux">
-          <a href={legal.mentions}>Mentions légales</a>
-          <a href={legal.privacy}>Confidentialité</a>
-          <a href={legal.contact}>Contact</a>
-        </nav>
       </footer>
     </div>
   );

@@ -87,4 +87,4 @@ npm start
 
 ## À configurer avant lancement public
 
-La base PostgreSQL et les secrets d’environnement sont propres à chaque installation. `SESSION_SECRET` doit contenir au moins 32 caractères. Les appels à un fournisseur d’IA, les paiements, les pages juridiques et les courriels transactionnels ne sont pas branchés. Les prix affichés dans la présentation ne déclenchent aucun achat.
+La base PostgreSQL et les secrets d’environnement sont propres à chaque installation. `SESSION_SECRET` doit contenir au moins 32 caractères. Les appels à un fournisseur d’IA, les paiements, les pages juridiques et les courriels transactionnels ne sont pas branchés. Aucun tarif ni coordonnée d’exemple n’est affiché : ajoute les informations légales réelles avant une mise en ligne publique.
