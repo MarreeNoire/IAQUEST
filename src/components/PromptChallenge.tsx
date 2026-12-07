@@ -2,34 +2,25 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { demo } from "@/config/demo";
+import { evaluatePrompt } from "@/lib/scoring";
 
 type Feedback = { label: string; complete: boolean };
 
-function reviewPrompt(value: string) {
-  const prompt = value.trim().toLocaleLowerCase("fr-FR");
-  if (prompt === demo.challenge.weakPrompt) {
-    return {
-      score: demo.challenge.weakScore,
-      criteria: [
-        { label: "Le ton reste à préciser.", complete: false },
-        { label: "On ne sait pas de quel client il s’agit.", complete: false },
-        { label: "Le format du message manque.", complete: false }
-      ] satisfies Feedback[]
-    };
-  }
+const CRITERIA_LABELS = [
+  { key: "context", label: "Le contexte ou le destinataire est précisé." },
+  { key: "tone", label: "Le ton souhaité est clair." },
+  { key: "format", label: "La longueur ou la forme est précisée." },
+  { key: "constraints", label: "Une limite ou une règle est donnée." },
+] as const;
 
-  const checks = [
-    { label: "Tu as donné le contexte du client.", test: /client|facture|paiement|payé/.test(prompt), points: 19 },
-    { label: "Le ton souhaité est clair.", test: /poli|ferme|professionnel|courtois/.test(prompt), points: 19 },
-    { label: "La longueur ou la forme est précisée.", test: /trois|3 lignes?|court|format|maximum/.test(prompt), points: 19 },
-    { label: "Un détail aide à situer la relance.", test: /mars|m'appelle|je m'appelle|tutoie|échéance/.test(prompt), points: 15 }
-  ];
-  const complete = checks.filter((item) => item.test);
-  const score = Math.min(91, 20 + complete.reduce((sum, item) => sum + item.points, 0));
-  return {
-    score,
-    criteria: checks.map(({ label, test }) => ({ label, complete: test }))
-  };
+// The landing preview uses the exact same evaluator as the game server, so the
+// score it shows is the score a lesson would record.
+function reviewPrompt(value: string) {
+  const evaluation = evaluatePrompt(value, demo.challenge.objective);
+  const criteria: Feedback[] = evaluation.status === "evaluated"
+    ? CRITERIA_LABELS.map(({ key, label }) => ({ label, complete: evaluation.criteria[key] }))
+    : evaluation.feedback.map((label) => ({ label, complete: false }));
+  return { score: evaluation.score, criteria };
 }
 
 export function PromptChallenge() {

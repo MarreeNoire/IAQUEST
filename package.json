@@ -18,7 +18,8 @@
     "db:seed": "prisma db seed",
     "db:studio": "prisma studio",
     "db:setup:local": "npm run db:local:migrate && npm run db:seed && npm run curriculum:sync",
-    "curriculum:sync": "tsx scripts/sync-curriculum.ts"
+    "curriculum:sync": "tsx scripts/sync-curriculum.ts",
+    "db:purge": "node scripts/purge-data.mjs"
   },
   "dependencies": {
     "@fontsource/archivo": "5.3.0",

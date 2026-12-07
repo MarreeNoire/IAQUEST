@@ -5,8 +5,6 @@ export const demo = {
     objective: "Écris trois lignes pour relancer poliment un client qui n’a pas encore payé.",
     weakPrompt: "écris un mail de relance",
     improvedPrompt: "Écris à un client qui n’a pas réglé sa facture de mars. Garde un ton poli et ferme, trois lignes maximum. Signe Awa et tutoie-le.",
-    weakScore: 48,
-    improvedScore: 91
   },
   player: { points: 240, level: "Novice", streak: 3, badges: 1 },
   badges: [

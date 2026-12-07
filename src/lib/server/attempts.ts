@@ -1,13 +1,12 @@
 import { db } from "./db";
 import { evaluatePrompt } from "@/lib/scoring";
+import { DomainError } from "./errors";
+
+export { DomainError } from "./errors";
 
 const DAILY_ATTEMPTS = 5;
 const COMPLETION_SCORE = 65;
 const utcDay = (date = new Date()) => new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()));
-
-export class DomainError extends Error {
-  constructor(message: string, readonly status: number) { super(message); }
-}
 
 export async function submitAttempt(profileId: string, levelId: string, prompt: string) {
   const today = utcDay();

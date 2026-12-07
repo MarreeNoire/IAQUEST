@@ -26,7 +26,14 @@ const TASK_WORDS = new Set([
   "identifier", "identifie", "verifier", "verifie", "repondre", "reponds"
 ]);
 
-const normalize = (text: string) => text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("fr");
+// Accents and curly apostrophes are folded so "élève", "eleve" and "l’élève"
+// all reach the same keywords and the same checks.
+const normalize = (text: string) =>
+  text
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[’‘`]/g, "'")
+    .toLocaleLowerCase("fr");
 const tokenize = (text: string) => normalize(text).split(/[^a-z0-9]+/).filter(Boolean);
 const significantWords = (text: string) => tokenize(text).filter((word) => word.length >= 3 && !STOPWORDS.has(word));
 const keyword = (text: string) => significantWords(text).filter((word) => word.length >= 4 && !TASK_WORDS.has(word));
@@ -36,10 +43,18 @@ function related(left: string, right: string) {
   return left.startsWith(right) || right.startsWith(left) || left.slice(0, 5) === right.slice(0, 5);
 }
 
+const CONTEXT = /client|contexte|situation|destinataire|facture|pour qui|eleve|classe|lecteur|public|association|equipe|utilisateur|collegue|camarade|etudiant|professeur|direction|patient|voisin/;
+const TONE = /poli|professionnel|amical|ton |courtois|ferme|calme|chaleureux|neutre|bienveillant|respectueux/;
+const FORMAT = /(\b\d+|\b(?:un|une|deux|trois|quatre|cinq|six|sept|huit|neuf|dix))\s?(lignes?|mots|points|puces|etapes|phrases?|paragraphes?|questions)|\bformat\b|numerot|en (liste|tableau|plan|puces)|une (phrase|liste|procedure)|un paragraphe/;
+const CONSTRAINTS = /sans |maximum|evite|inclu|respecte|limite|au moins|ne pas|ne revele pas|attends|demande confirmation|moins de|exactement|contrainte|aucun|n'ajoute|uniquement|en francais/;
+
+const SCORE_FLOOR = 12;
+const RELEVANCE_POINTS = 4;
+const CRITERION_POINTS = 20;
+
 export function evaluatePrompt(prompt: string, objective: string): PromptEvaluation {
   // TODO: remplacer cette évaluation pédagogique par un appel à une API LLM.
-  const text = prompt.toLocaleLowerCase("fr");
-  const objectiveText = objective.toLocaleLowerCase("fr");
+  const text = normalize(prompt);
   const answerWords = significantWords(prompt);
 
   if (!text.trim()) {
@@ -74,10 +89,10 @@ export function evaluatePrompt(prompt: string, objective: string): PromptEvaluat
   }
 
   const criteria = {
-    context: /client|contexte|situation|destinataire|facture|pour qui|élève|classe|lecteur|public|association|équipe|utilisateur|collègue|camarade/.test(text) && objectiveText.length > 20,
-    tone: /poli|professionnel|amical|ton |courtois|ferme|calme|chaleureux|neutre|bienveillant/.test(text),
-    format: /(\b\d+|\b(?:un|une|deux|trois|quatre|cinq|six|sept|huit|neuf|dix))\s?(lignes?|mots|points|puces|étapes|phrases?|paragraphes?|questions)|\bformat\b|numérot|en (liste|tableau|plan|puces)|une (phrase|liste|procédure)|un paragraphe/.test(text),
-    constraints: /sans |maximum|évite|inclu|respecte|limite|au moins|ne pas|ne révèle pas|attends|demande confirmation|moins de|exactement|contrainte|aucun|n’ajoute|n'ajoute|uniquement|en français/.test(text)
+    context: CONTEXT.test(text),
+    tone: TONE.test(text),
+    format: FORMAT.test(text),
+    constraints: CONSTRAINTS.test(text)
   };
   const presentCriteria = Object.values(criteria).filter(Boolean).length;
   const feedback = [
@@ -86,6 +101,10 @@ export function evaluatePrompt(prompt: string, objective: string): PromptEvaluat
     !criteria.format && "Le format n’est pas demandé.",
     !criteria.constraints && "Ajoute une limite ou une règle à respecter."
   ].filter((item): item is string => Boolean(item)).slice(0, 3);
-  const score = Math.min(91, 28 + presentCriteria * 16);
+
+  // Relevance grounds the note in the lesson; the four craft criteria carry the
+  // rest. A brief that satisfies three criteria therefore lands above 65.
+  const relevance = SCORE_FLOOR + RELEVANCE_POINTS * Math.min(2, matches.length);
+  const score = Math.min(100, relevance + presentCriteria * CRITERION_POINTS);
   return { score, feedback, criteria, status: "evaluated" };
 }

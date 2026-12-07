@@ -16,6 +16,9 @@ enum DuelStatus {
 model Profile {
   id          String       @id @default(cuid())
   handle      String       @unique
+  email       String?      @unique
+  passwordHash String?
+  claimedAt   DateTime?
   xp          Int          @default(0)
   streak      Int          @default(0)
   lastActive  DateTime?    @db.Date
@@ -138,6 +141,7 @@ model DuelEntry {
   profileId String
   prompt    String   @db.VarChar(1200)
   score     Int      @default(0)
+  xpAwarded Int      @default(0)
   createdAt DateTime @default(now())
   duel      Duel     @relation(fields: [duelId], references: [id], onDelete: Cascade)
   profile   Profile  @relation(fields: [profileId], references: [id], onDelete: Cascade)
@@ -145,4 +149,12 @@ model DuelEntry {
   @@id([duelId, profileId])
   @@index([profileId, createdAt])
   @@map("duel_entries")
+}
+
+model RateLimit {
+  key     String   @id
+  count   Int      @default(0)
+  resetAt DateTime
+  @@index([resetAt])
+  @@map("rate_limits")
 }

@@ -2,7 +2,7 @@ import { db } from "./db";
 
 export async function playerSnapshot(profileId: string) {
   const [profile, completed, badges, nextLevel] = await Promise.all([
-    db.profile.findUniqueOrThrow({ where: { id: profileId }, select: { id: true, handle: true, xp: true, streak: true } }),
+    db.profile.findUniqueOrThrow({ where: { id: profileId }, select: { id: true, handle: true, xp: true, streak: true, email: true, claimedAt: true } }),
     db.levelProgress.count({ where: { profileId, completedAt: { not: null }, level: { archivedAt: null, territory: { archivedAt: null } } } }),
     db.userBadge.findMany({ where: { profileId }, include: { badge: { select: { slug: true, name: true, description: true } } }, orderBy: { earnedAt: "desc" } }),
     db.level.findFirst({

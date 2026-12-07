@@ -4,6 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useState } from "rea
 
 export type PlayerSnapshot = {
   id: string; handle: string; xp: number; streak: number; completedLevels: number;
+  email: string | null; claimedAt: string | null;
   badges: { slug: string; name: string; description: string }[];
   nextLevel: { id: string; title: string } | null;
 };
@@ -16,19 +17,35 @@ const GameContext = createContext<GameState>({ player: null, territories: [], le
 type BootstrapData = { player: PlayerSnapshot; territories: MapTerritory[]; leaderboard: RankedPlayer[] };
 let bootstrapPromise: Promise<BootstrapData> | null = null;
 
+async function fetchJson(url: string) {
+  const response = await fetch(url, { cache: "no-store" });
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.error ?? "Le royaume est indisponible.");
+  return data;
+}
+
+function invalidateBootstrap() {
+  bootstrapPromise = null;
+}
+
+type SessionData = { player: PlayerSnapshot };
+type MapData = { territories: MapTerritory[] };
+type RankingData = { players: RankedPlayer[] };
+
+async function fetchSnapshot(): Promise<BootstrapData> {
+  // The map needs the guest cookie set by /api/session, so it must wait for the
+  // session round-trip; the public leaderboard can load alongside it.
+  const session = await fetchJson("/api/session") as SessionData;
+  const [map, ranking] = await Promise.all([
+    fetchJson("/api/map") as Promise<MapData>,
+    fetchJson("/api/leaderboard").catch(() => ({ players: [] })) as Promise<RankingData>,
+  ]);
+  return { player: session.player, territories: map.territories, leaderboard: ranking.players };
+}
+
 function loadBootstrap(): Promise<BootstrapData> {
   if (!bootstrapPromise) {
-    bootstrapPromise = (async () => {
-      const sessionResponse = await fetch("/api/session", { cache: "no-store" });
-      const session = await sessionResponse.json();
-      if (!sessionResponse.ok) throw new Error(session.error ?? "Impossible de récupérer ta progression pour le moment.");
-      const mapResponse = await fetch("/api/map", { cache: "no-store" });
-      const map = await mapResponse.json();
-      if (!mapResponse.ok) throw new Error(map.error ?? "La carte est indisponible.");
-      const rankingResponse = await fetch("/api/leaderboard", { cache: "no-store" });
-      const ranking = rankingResponse.ok ? await rankingResponse.json() : { players: [] };
-      return { player: session.player, territories: map.territories, leaderboard: ranking.players };
-    })().catch((error: unknown) => {
+    bootstrapPromise = fetchSnapshot().catch((error: unknown) => {
       bootstrapPromise = null;
       throw error;
     });
@@ -44,16 +61,11 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
 
   const refresh = useCallback(async () => {
     try {
-      const sessionResponse = await fetch("/api/session", { cache: "no-store" });
-      const session = await sessionResponse.json();
-      if (!sessionResponse.ok) throw new Error(session.error ?? "Impossible de récupérer ta progression pour le moment.");
-      setPlayer(session.player);
-      const mapResponse = await fetch("/api/map", { cache: "no-store" });
-      const map = await mapResponse.json();
-      if (!mapResponse.ok) throw new Error(map.error ?? "La carte est indisponible.");
-      setTerritories(map.territories);
-      const rankingResponse = await fetch("/api/leaderboard", { cache: "no-store" });
-      if (rankingResponse.ok) setLeaderboard((await rankingResponse.json()).players);
+      invalidateBootstrap();
+      const data = await fetchSnapshot();
+      setPlayer(data.player);
+      setTerritories(data.territories);
+      setLeaderboard(data.leaderboard);
       setError(null);
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Connexion au royaume impossible.");

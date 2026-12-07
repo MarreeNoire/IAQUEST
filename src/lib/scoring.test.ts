@@ -3,10 +3,10 @@ import test from "node:test";
 import { evaluatePrompt } from "@/lib/scoring";
 import { demo } from "@/config/demo";
 
-test("un prompt vague obtient la note de départ et nomme les informations manquantes", () => {
+test("un prompt vague obtient une note basse et nomme les informations manquantes", () => {
   const result = evaluatePrompt(demo.challenge.weakPrompt, demo.challenge.objective);
 
-  assert.equal(result.score, 28);
+  assert.equal(result.score, 16);
   assert.deepEqual(result.feedback, [
     "Aucun ton précisé.",
     "La personne ou la situation n’est pas précisée.",
@@ -14,12 +14,21 @@ test("un prompt vague obtient la note de départ et nomme les informations manqu
   ]);
 });
 
-test("le prompt corrigé atteint la note de démonstration sans retour manquant", () => {
+test("le prompt corrigé atteint 100 sur 100 sans retour manquant", () => {
   const result = evaluatePrompt(demo.challenge.improvedPrompt, demo.challenge.objective);
 
-  assert.equal(result.score, 91);
+  assert.equal(result.score, 100);
   assert.deepEqual(result.feedback, []);
   assert.deepEqual(result.criteria, { context: true, tone: true, format: true, constraints: true });
+});
+
+test("les accents et les apostrophes ne changent pas la note", () => {
+  const objective = "Rédiger une demande claire pour une élève de seconde.";
+  const accented = evaluatePrompt("Rédige trois lignes pour une élève, sur un ton poli, sans jargon.", objective);
+  const plain = evaluatePrompt("Redige trois lignes pour une eleve, sur un ton poli, sans jargon.", objective);
+
+  assert.equal(accented.score, plain.score);
+  assert.deepEqual(accented.criteria, plain.criteria);
 });
 
 test("une consigne vide ne reçoit pas de points", () => {
@@ -54,6 +63,7 @@ test("un brief complet dépasse le seuil de validation", () => {
 
   assert.equal(result.status, "evaluated");
   assert.ok(result.score >= 65, `score attendu >= 65, reçu ${result.score}`);
+  assert.ok(result.score <= 100, "le score ne dépasse jamais 100");
 });
 
 test("une réponse sur le sujet reste évaluée", () => {

@@ -47,12 +47,14 @@ Le seed n’installe que les badges. Sans `curriculum:sync`, la carte est vide.
 
 ## Fonctionnalités serveur
 
-- Une session invitée avec cookie HTTP-only signé ; aucun nom ou courriel n’est demandé.
+- Un profil invité créé automatiquement, avec cookie HTTP-only signé. Aucun nom n’est demandé au départ.
+- Un profil invité peut être **sécurisé** avec une adresse e-mail et un mot de passe (scrypt) depuis `/app/profile`, puis retrouvé depuis un autre navigateur. L’adresse reste privée et n’apparaît jamais dans le classement.
 - Des missions, tentatives, XP, progression et badges conservés dans PostgreSQL.
 - Cinq tentatives par jour, tous parcours confondus. La progression se débloque en terminant la mission précédente.
-- Des salles de duel à code, avec au plus deux participants et expiration après une heure.
+- Des salles de duel à code, avec au plus deux participants et expiration après une heure. Les scores et les pseudos ne sont révélés qu’une fois le duel terminé, et seulement à ses participants. XP : 20 pour le vainqueur, 10 pour le perdant, 15 chacun en cas de nul.
 - Un classement établi à partir des XP conservés.
-- Une correction heuristique exécutée sur le serveur (contexte, ton, format, contraintes). Elle n’appelle pas de modèle d’IA.
+- Une correction heuristique déterministe notée sur 100 (contexte, ton, format, contraintes, ancrage dans l’objectif), insensible aux accents. Elle n’appelle pas de modèle d’IA et la landing utilise exactement le même correcteur.
+- Un limiteur de débit en base : créations d’invités, réclamations de compte, connexions et créations de duel.
 
 La landing reste accessible quand la base est absente. Les fonctions de jeu affichent alors un état d’indisponibilité au lieu de simuler une sauvegarde.
 
@@ -60,11 +62,12 @@ La landing reste accessible quand la base est absente. Les fonctions de jeu affi
 
 - `npm run curriculum:sync` : importer le contenu publié depuis Supabase et régénérer l’index local.
 - `npm run db:setup:local` : migrer, installer les badges et synchroniser le contenu.
+- `npm run db:purge` : supprimer les duels de plus de 30 jours, marquer les salles expirées et retirer les profils invités inactifs depuis 90 jours. Les comptes sécurisés et les profils ayant encore des tentatives ou des duels récents sont conservés.
 - `npm run db:validate` : valider le schéma Prisma.
 - `npm run db:studio` : explorer une base configurée.
 - `npm run lint` : analyser le code.
-- `npm test` : exécuter les tests (correcteur, validation, carte, index du curriculum).
+- `npm test` : exécuter les tests (correcteur, duels, validation, carte, index du curriculum).
 
 ## À configurer avant lancement public
 
-La base PostgreSQL et les secrets d’environnement sont propres à chaque installation. Les appels à un fournisseur d’IA, l’authentification par compte, les paiements, les pages juridiques et les courriels ne sont pas branchés. Les prix affichés dans la présentation ne déclenchent aucun achat.
+La base PostgreSQL et les secrets d’environnement sont propres à chaque installation. `SESSION_SECRET` doit contenir au moins 32 caractères. Les appels à un fournisseur d’IA, les paiements, les pages juridiques et les courriels transactionnels ne sont pas branchés. Les prix affichés dans la présentation ne déclenchent aucun achat.

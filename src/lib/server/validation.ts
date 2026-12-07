@@ -12,6 +12,11 @@ export const createDuelInput = z.object({
 
 export const joinDuelInput = z.object({ code: z.string().trim().toUpperCase().regex(/^[A-Z0-9]{5}$/), prompt: z.string().trim().min(1).max(1200) });
 
+export const credentialsInput = z.object({
+  email: z.string().trim().toLowerCase().min(5).max(254).regex(/^[^\s@]+@[^\s@]+\.[^\s@]+$/, "Adresse e-mail invalide."),
+  password: z.string().min(10, "Le mot de passe doit contenir au moins 10 caractères.").max(200, "Le mot de passe est trop long."),
+});
+
 export class RequestBodyError extends Error {
   constructor(message: string, readonly status: number) { super(message); }
 }

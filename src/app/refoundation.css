@@ -319,6 +319,9 @@ img, svg { max-width: 100%; }
 .app-badge h3 { font-size: 18px; }
 .app-badge p, .profile-privacy { color: var(--muted); font-size: 13px; }
 .profile-privacy { margin-top: 30px; }
+.account-panel { margin-top: 22px; }
+.account-summary { max-width: 70ch; margin: 0; color: var(--muted); }
+.app-feedback-success { padding: 12px 14px; border-left: 3px solid var(--pine); color: var(--ink); background: #E7EFE2; }
 
 .exercise { max-width: 1100px; }
 .mission-kicker, .territory-kicker { color: var(--terracotta); font: 10px var(--font-data); letter-spacing: .04em; text-transform: uppercase; }
