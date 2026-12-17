@@ -5,6 +5,26 @@ export const attemptInput = z.object({
   prompt: z.string().trim().min(1, "Écris une consigne avant de l’envoyer.").max(1200, "Ta consigne ne peut pas dépasser 1 200 caractères."),
 });
 
+export const lessonQuizInput = z.object({
+  answers: z
+    .array(z.object({
+      questionId: z.string().trim().min(1).max(60),
+      optionId: z.string().trim().min(1).max(40),
+    }))
+    .min(1, "Réponds à au moins une question avant de vérifier.")
+    .max(6, "Ce questionnaire n’a pas autant de questions."),
+});
+
+export const certificationInput = z.object({
+  answers: z
+    .array(z.object({
+      questionId: z.string().trim().min(1).max(40),
+      optionId: z.string().trim().min(1).max(40),
+    }))
+    .min(1, "Réponds à au moins une question avant de vérifier.")
+    .max(12, "Cet examen n’a pas autant de questions."),
+});
+
 export const createDuelInput = z.object({
   objective: z.string().trim().min(12).max(280),
   prompt: z.string().trim().min(1).max(1200),

@@ -4,7 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useState } from "rea
 
 export type PlayerSnapshot = {
   id: string; handle: string; xp: number; streak: number; completedLevels: number;
-  email: string | null; claimedAt: string | null;
+  email: string | null;
   badges: { slug: string; name: string; description: string }[];
   nextLevel: { id: string; title: string } | null;
 };
@@ -14,7 +14,7 @@ type RankedPlayer = { handle: string; xp: number; streak: number };
 type GameState = { player: PlayerSnapshot | null; territories: MapTerritory[]; leaderboard: RankedPlayer[]; error: string | null; refresh: () => Promise<void> };
 
 const GameContext = createContext<GameState>({ player: null, territories: [], leaderboard: [], error: null, refresh: async () => {} });
-type BootstrapData = { player: PlayerSnapshot; territories: MapTerritory[]; leaderboard: RankedPlayer[] };
+type BootstrapData = { player: PlayerSnapshot | null; territories: MapTerritory[]; leaderboard: RankedPlayer[] };
 let bootstrapPromise: Promise<BootstrapData> | null = null;
 
 async function fetchJson(url: string) {
@@ -28,14 +28,15 @@ function invalidateBootstrap() {
   bootstrapPromise = null;
 }
 
-type SessionData = { player: PlayerSnapshot };
+type SessionData = { player: PlayerSnapshot | null };
 type MapData = { territories: MapTerritory[] };
 type RankingData = { players: RankedPlayer[] };
 
 async function fetchSnapshot(): Promise<BootstrapData> {
-  // The map needs the guest cookie set by /api/session, so it must wait for the
-  // session round-trip; the public leaderboard can load alongside it.
+  // The map belongs to the signed-in account, so it must wait for the session
+  // round-trip; the public leaderboard can load alongside it.
   const session = await fetchJson("/api/session") as SessionData;
+  if (!session.player) return { player: null, territories: [], leaderboard: [] };
   const [map, ranking] = await Promise.all([
     fetchJson("/api/map") as Promise<MapData>,
     fetchJson("/api/leaderboard").catch(() => ({ players: [] })) as Promise<RankingData>,

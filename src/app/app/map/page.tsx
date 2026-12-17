@@ -1,16 +1,32 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useSyncExternalStore, useState } from "react";
 import { GameHUD } from "@/components/GameHUD";
 import { GameNavigation } from "@/components/GameNavigation";
 import { MapLessonList } from "@/components/MapLessonList";
 import { WorldMap3D } from "@/components/WorldMap3D";
 import { useGame } from "@/components/GameProvider";
 
+function subscribeToLocation() {
+  return () => {};
+}
+
+function parcoursSlugFromUrl() {
+  return new URLSearchParams(window.location.search).get("parcours");
+}
+
+function noSlug() {
+  return null;
+}
+
 export default function MapPage() {
   const { territories, error, player } = useGame();
-  const [course, setCourse] = useState(0);
+  // La citadelle peut ouvrir la campagne directement sur un parcours (?parcours=slug).
+  const requestedSlug = useSyncExternalStore(subscribeToLocation, parcoursSlugFromUrl, noSlug);
+  const [chosenCourse, setChosenCourse] = useState<number | null>(null);
+  const requestedIndex = requestedSlug ? territories.findIndex((item) => item.slug === requestedSlug) : -1;
+  const course = chosenCourse ?? (requestedIndex >= 0 ? requestedIndex : 0);
   const [picked, setPicked] = useState<{ course: number; index: number } | null>(null);
   const [view, setView] = useState<"map" | "list">("map");
   const [fallback, setFallback] = useState(false);
@@ -80,7 +96,7 @@ export default function MapPage() {
                       role="tab"
                       aria-selected={course === index}
                       className={`map-course${course === index ? " map-course-active" : ""}${open ? "" : " map-course-locked"}`}
-                      onClick={() => setCourse(index)}
+                      onClick={() => setChosenCourse(index)}
                     >
                       <span className="map-course-number">{String(index + 1).padStart(2, "0")}</span>
                       <span className="map-course-title">{item.title}</span>

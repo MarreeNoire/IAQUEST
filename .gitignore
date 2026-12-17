@@ -9,3 +9,4 @@ coverage/
 .data/
 supabase/.temp/
 *.log
+.freebuff/

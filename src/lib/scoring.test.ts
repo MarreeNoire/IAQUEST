@@ -2,79 +2,100 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { evaluatePrompt } from "@/lib/scoring";
 
-const challenge = {
-  objective: "Écris trois lignes pour relancer poliment un client qui n’a pas encore payé.",
-  weakPrompt: "écris un mail de relance",
-  improvedPrompt: "Écris à un client qui n’a pas réglé sa facture de mars. Garde un ton poli et ferme, trois lignes maximum. Termine par une formule de politesse et tutoie-le.",
+// Énoncés réels des premières leçons, avec le corrigé officiel de l'application.
+const lessonOne = {
+  objective: "Distinguer un assistant génératif d’un moteur de recherche ou d’un décideur humain.",
+  exercise: "Rédige en deux phrases un brief demandant à un assistant d’aider à préparer un atelier, en précisant une tâche qu’il peut faire et un fait que tu vérifieras.",
+  correction: "Propose trois titres accueillants pour un atelier de réparation de vélos destiné aux débutants. Je vérifierai auprès de l’organisateur la date et la disponibilité du matériel avant de diffuser l’annonce.",
 };
 
-test("un prompt vague obtient une note basse et nomme les informations manquantes", () => {
-  const result = evaluatePrompt(challenge.weakPrompt, challenge.objective);
+const lessonTwo = {
+  objective: "Formuler une première demande qui donne à l’assistant une tâche et un contexte exploitables.",
+  exercise: "Écris une demande initiale de deux ou trois phrases pour obtenir un court message invitant des collègues à une réunion de 20 minutes sur l’accueil des nouvelles recrues.",
+  correction: "Pour ce message, précise le destinataire, le but, la durée et le ton. Rédige un message cordial à l’équipe pour proposer une réunion de 20 minutes sur l’accueil des nouvelles recrues, puis donne deux créneaux possibles.",
+};
 
-  assert.equal(result.score, 16);
-  assert.deepEqual(result.feedback, [
-    "Aucun ton précisé.",
-    "La personne ou la situation n’est pas précisée.",
-    "Le format n’est pas demandé."
-  ]);
+const lessonFour = {
+  objective: "Décider si une tâche relève d’un échange, d’une collaboration documentaire ou d’un travail sur du code.",
+  exercise: "Rédige un mini-plan de tri pour ces tâches : expliquer un concept, résumer un dossier de textes, corriger une fonction. Associe un type d’espace à chacune et justifie un choix.",
+  correction: "Expliquer un concept relève de l’échange, résumer un dossier de l’espace documentaire, corriger une fonction de l’espace de code.",
+};
+
+const scoreOf = (prompt: string, lesson: { objective: string; exercise: string; correction: string }) =>
+  evaluatePrompt(prompt, lesson.objective, lesson.exercise, lesson.correction);
+
+test("le corrigé officiel d’une leçon valide l’étape", () => {
+  const result = scoreOf(lessonOne.correction, lessonOne);
+  assert.equal(result.status, "evaluated");
+  assert.ok(result.score >= 65, `score attendu >= 65, reçu ${result.score}`);
+  assert.deepEqual(result.feedback, []);
 });
 
-test("le prompt corrigé atteint 100 sur 100 sans retour manquant", () => {
-  const result = evaluatePrompt(challenge.improvedPrompt, challenge.objective);
+test("une réponse complète à l’énoncé valide une leçon sans forme imposée", () => {
+  const answer = "Pour trier ces tâches, je répartis : expliquer un concept dans un échange avec l’assistant, résumer un dossier de textes dans un espace documentaire partagé, corriger une fonction dans un espace de code. Je justifie ce choix en une phrase : chaque tâche rejoint l’espace qui garde ses références.";
+  const result = scoreOf(answer, lessonFour);
+  assert.equal(result.status, "evaluated");
+  assert.ok(result.score >= 65, `score attendu >= 65, reçu ${result.score}`);
+});
 
-  assert.equal(result.score, 100);
-  assert.deepEqual(result.feedback, []);
-  assert.deepEqual(result.criteria, { context: true, tone: true, format: true, constraints: true });
+test("la grille vient de l’énoncé, pas d’une liste de mots-clés", () => {
+  const result = scoreOf(lessonTwo.correction, lessonTwo);
+  const labels = result.rubric.map((item) => item.label);
+  assert.ok(labels.some((label) => label.includes("2 phrases") || label.includes("3 phrases")), labels.join(" | "));
+  assert.ok(result.rubric.every((item) => item.required));
+});
+
+test("un empilement de mots-clés n’est pas une consigne", () => {
+  const result = scoreOf("contexte client poli 3 lignes sans", lessonTwo);
+  assert.equal(result.score, 0);
+  assert.equal(result.status, "not-instruction");
+});
+
+test("une réponse hors sujet n’est pas notée", () => {
+  const result = scoreOf("La recette du gâteau au chocolat demande du beurre et trois œufs.", lessonOne);
+  assert.equal(result.score, 0);
+  assert.equal(result.status, "off-topic");
+});
+
+test("une consigne vague reste sous le seuil de validation", () => {
+  const result = scoreOf("Fais un message sympa pour dire la réunion.", lessonTwo);
+  assert.equal(result.status, "evaluated");
+  assert.ok(result.score < 65, `score attendu < 65, reçu ${result.score}`);
+  assert.ok(result.feedback.length > 0);
+  assert.ok(result.feedback.every((line) => line.startsWith("Il manque")));
+});
+
+test("un critère manquant est nommé dans le retour", () => {
+  const result = scoreOf("Préviens les collègues de la réunion, merci.", lessonTwo);
+  const unmet = result.rubric.filter((item) => !item.met).map((item) => item.label.toLowerCase());
+  assert.ok(unmet.length > 0, "au moins un critère doit rester à compléter");
+  assert.ok(result.feedback.every((line) => line.startsWith("Il manque")));
+  assert.ok(result.feedback.every((line) => unmet.some((label) => line.includes(label))), result.feedback.join(" | "));
+});
+
+test("une réponse vide n’est pas évaluée", () => {
+  const result = evaluatePrompt("   ", lessonOne.objective, lessonOne.exercise, lessonOne.correction);
+  assert.equal(result.score, 0);
+  assert.equal(result.status, "empty");
+  assert.deepEqual(result.rubric, []);
+});
+
+test("une réponse trop courte n’est pas évaluée", () => {
+  const result = evaluatePrompt("oui", lessonOne.objective, lessonOne.exercise, lessonOne.correction);
+  assert.equal(result.score, 0);
+  assert.equal(result.status, "too-short");
 });
 
 test("les accents et les apostrophes ne changent pas la note", () => {
-  const objective = "Rédiger une demande claire pour une élève de seconde.";
-  const accented = evaluatePrompt("Rédige trois lignes pour une élève, sur un ton poli, sans jargon.", objective);
-  const plain = evaluatePrompt("Redige trois lignes pour une eleve, sur un ton poli, sans jargon.", objective);
+  const accented = scoreOf("Rédige un message cordial à l’équipe pour proposer une réunion de 20 minutes sur l’accueil des nouvelles recrues. Reste bref et donne deux créneaux.", lessonTwo);
+  const plain = scoreOf("Redige un message cordial a l'equipe pour proposer une reunion de 20 minutes sur l'accueil des nouvelles recrues. Reste bref et donne deux creneaux.", lessonTwo);
 
   assert.equal(accented.score, plain.score);
   assert.deepEqual(accented.criteria, plain.criteria);
 });
 
-test("une consigne vide ne reçoit pas de points", () => {
-  const result = evaluatePrompt("   ", challenge.objective);
-
-  assert.equal(result.score, 0);
-  assert.equal(result.status, "empty");
-  assert.deepEqual(result.criteria, { context: false, tone: false, format: false, constraints: false });
-  assert.deepEqual(result.feedback, ["Écris ta réponse avant de l’évaluer."]);
-});
-
-test("une réponse trop courte n’est pas notée", () => {
-  const result = evaluatePrompt("oui", challenge.objective);
-
-  assert.equal(result.score, 0);
-  assert.equal(result.status, "too-short");
-});
-
-test("une réponse hors sujet n’est pas notée", () => {
-  const objective = "Décrire ce que les modèles génératifs savent faire et pourquoi leurs réponses doivent être examinées.";
-  const result = evaluatePrompt("La banane bleue vole au-dessus du jardin pendant que le chat dort au soleil.", objective);
-
-  assert.equal(result.score, 0);
-  assert.equal(result.status, "off-topic");
-  assert.deepEqual(result.criteria, { context: false, tone: false, format: false, constraints: false });
-  assert.equal(result.feedback.length, 1);
-});
-
-test("un brief complet dépasse le seuil de validation", () => {
-  const objective = "Rédiger une demande qui précise la tâche, le contexte, les contraintes et la forme attendue.";
-  const result = evaluatePrompt("Pour l’équipe support, transforme ces notes en procédure numérotée de cinq étapes. Contrainte : n’ajoute aucune étape absente. Forme attendue : une liste claire en français.", objective);
-
-  assert.equal(result.status, "evaluated");
-  assert.ok(result.score >= 65, `score attendu >= 65, reçu ${result.score}`);
-  assert.ok(result.score <= 100, "le score ne dépasse jamais 100");
-});
-
-test("une réponse sur le sujet reste évaluée", () => {
-  const objective = "Décrire ce que les modèles génératifs savent faire et pourquoi leurs réponses doivent être examinées.";
-  const result = evaluatePrompt("Un modèle génératif peut résumer ou reformuler, mais ses réponses peuvent contenir des erreurs, donc il faut vérifier les faits importants.", objective);
-
+test("les duels gardent une évaluation exploitable sans énoncé de leçon", () => {
+  const result = evaluatePrompt("Rédige un résumé de trois lignes pour une équipe presse.", "Résumer un article de presse en trois lignes.");
   assert.equal(result.status, "evaluated");
   assert.ok(result.score > 0);
 });

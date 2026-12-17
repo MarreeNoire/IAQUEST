@@ -1,6 +1,6 @@
 import { db } from "./db";
 
-export type RateLimitResult = { allowed: boolean; remaining: number };
+export type RateLimitResult = { allowed: boolean; remaining: number; unavailable?: boolean };
 
 /**
  * Fixed-window counter stored in PostgreSQL so it survives restarts and works
@@ -24,7 +24,7 @@ export async function consumeRateLimit(key: string, limit: number, windowMs: num
     // The database is required for the whole game; failing closed avoids
     // turning an outage into an open door.
     console.error("Rate limit unavailable", error);
-    return { allowed: false, remaining: 0 };
+    return { allowed: false, remaining: 0, unavailable: true };
   }
 }
 
@@ -35,7 +35,7 @@ export async function peekRateLimit(key: string, limit: number): Promise<RateLim
     return { allowed: entry.count < limit, remaining: Math.max(0, limit - entry.count) };
   } catch (error) {
     console.error("Rate limit unavailable", error);
-    return { allowed: false, remaining: 0 };
+    return { allowed: false, remaining: 0, unavailable: true };
   }
 }
 

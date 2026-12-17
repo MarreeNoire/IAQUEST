@@ -1,17 +1,15 @@
 import { NextResponse } from "next/server";
-import { cookies } from "next/headers";
 import { joinDuelInput, readJson, RequestBodyError, validationMessage } from "@/lib/server/validation";
 import { getDuel, joinDuel } from "@/lib/server/duels";
-import { DomainError } from "@/lib/server/attempts";
-import { profileIdFromToken, SESSION_COOKIE } from "@/lib/server/session";
+import { DomainError } from "@/lib/server/errors";
+import { requireAccount } from "@/lib/server/session";
 
 export const runtime = "nodejs";
 type Context = { params: Promise<{ code: string }> };
 
 export async function GET(_request: Request, { params }: Context) {
   try {
-    const profileId = profileIdFromToken((await cookies()).get(SESSION_COOKIE)?.value);
-    if (!profileId) return NextResponse.json({ error: "Recharge la page pour rejoindre la salle." }, { status: 401 });
+    const { id: profileId } = await requireAccount();
     return NextResponse.json(await getDuel((await params).code.toUpperCase(), profileId));
   } catch (error) {
     if (error instanceof DomainError) return NextResponse.json({ error: error.message }, { status: error.status });
@@ -22,8 +20,7 @@ export async function GET(_request: Request, { params }: Context) {
 
 export async function POST(request: Request, { params }: Context) {
   try {
-    const profileId = profileIdFromToken((await cookies()).get(SESSION_COOKIE)?.value);
-    if (!profileId) return NextResponse.json({ error: "Recharge la page pour rejoindre la salle." }, { status: 401 });
+    const { id: profileId } = await requireAccount();
     const parsed = joinDuelInput.safeParse({
       code: (await params).code,
       ...(await readJson(request) as object),

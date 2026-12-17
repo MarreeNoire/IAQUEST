@@ -4,9 +4,19 @@ import { DomainError } from "./errors";
 
 export { DomainError } from "./errors";
 
-const DAILY_ATTEMPTS = 5;
+export const DAILY_ATTEMPTS = 5;
 const COMPLETION_SCORE = 65;
-const utcDay = (date = new Date()) => new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()));
+export const utcDay = (date = new Date()) => new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()));
+
+/**
+ * Essais réellement consommés aujourd'hui sur une leçon : une réponse vide,
+ * hors sujet ou illisible n'est pas évaluée, donc elle ne compte pas.
+ */
+export async function attemptsUsedToday(profileId: string, levelId: string) {
+  return db.attempt.count({
+    where: { profileId, levelId, createdAt: { gte: utcDay() }, score: { gt: 0 } },
+  });
+}
 
 export async function submitAttempt(profileId: string, levelId: string, prompt: string) {
   const today = utcDay();
@@ -17,10 +27,9 @@ export async function submitAttempt(profileId: string, levelId: string, prompt: 
     const [profile, level, attemptsToday] = await Promise.all([
       tx.profile.findUniqueOrThrow({ where: { id: profileId } }),
       tx.level.findUnique({ where: { id: levelId }, include: { territory: true } }),
-      tx.attempt.count({ where: { profileId, createdAt: { gte: today } } }),
+      tx.attempt.count({ where: { profileId, levelId, createdAt: { gte: today }, score: { gt: 0 } } }),
     ]);
     if (!level || level.archivedAt || level.territory.archivedAt) throw new DomainError("Cette leçon n’existe pas.", 404);
-    if (attemptsToday >= DAILY_ATTEMPTS) throw new DomainError("Tu as utilisé tes cinq essais du jour. Reviens demain pour continuer.", 429);
     const levels = await tx.level.findMany({
       where: { territoryId: level.territoryId, archivedAt: null },
       orderBy: { order: "asc" },
@@ -33,13 +42,36 @@ export async function submitAttempt(profileId: string, levelId: string, prompt: 
       if (!previous?.completedAt) throw new DomainError("Termine la leçon précédente pour continuer.", 403);
     }
 
-    const result = evaluatePrompt(prompt, level.objective);
     const priorProgress = await tx.levelProgress.findUnique({ where: { profileId_levelId: { profileId, levelId } } });
+    const result = evaluatePrompt(prompt, level.objective, level.exercise, level.correction);
+    const evaluated = result.status === "evaluated";
+
+    if (evaluated && attemptsToday >= DAILY_ATTEMPTS) {
+      throw new DomainError("Tu as utilisé tes cinq essais du jour sur cette leçon. Reviens demain ou continue une autre leçon.", 429);
+    }
+
+    // Une réponse non évaluée reste enregistrée pour l'historique, mais elle ne
+    // consomme ni essai, ni XP, ni progression.
+    if (!evaluated) {
+      const attempt = await tx.attempt.create({ data: {
+        profileId, levelId, prompt, score: 0, criteria: result.criteria, feedback: result.feedback, xpAwarded: 0,
+      } });
+      return {
+        attempt, score: 0, feedback: result.feedback, criteria: result.criteria, rubric: result.rubric, status: result.status,
+        xpAwarded: 0, evaluated: false, completed: Boolean(priorProgress?.completedAt),
+        attemptsRemaining: Math.max(0, DAILY_ATTEMPTS - attemptsToday), attemptsPerDay: DAILY_ATTEMPTS,
+      };
+    }
+
     const xpAwarded = Math.max(0, result.score - (priorProgress?.bestScore ?? 0));
     const yesterday = new Date(today.getTime() - 86_400_000);
     const lastActive = profile.lastActive ? utcDay(profile.lastActive) : null;
-    const streak = lastActive?.getTime() === today.getTime() ? profile.streak : lastActive?.getTime() === yesterday.getTime() ? profile.streak + 1 : 1;
-    const completedAt = result.score >= COMPLETION_SCORE ? (priorProgress?.completedAt ?? new Date()) : priorProgress?.completedAt ?? null;
+    const validated = result.score >= COMPLETION_SCORE;
+    // La série ne compte que les étapes validées, pas le simple fait d'essayer.
+    const streak = !validated ? profile.streak
+      : lastActive?.getTime() === today.getTime() ? profile.streak
+      : lastActive?.getTime() === yesterday.getTime() ? profile.streak + 1 : 1;
+    const completedAt = validated ? (priorProgress?.completedAt ?? new Date()) : priorProgress?.completedAt ?? null;
 
     const attempt = await tx.attempt.create({ data: {
       profileId, levelId, prompt, score: result.score, criteria: result.criteria, feedback: result.feedback, xpAwarded,
@@ -49,7 +81,10 @@ export async function submitAttempt(profileId: string, levelId: string, prompt: 
       update: { bestScore: Math.max(priorProgress?.bestScore ?? 0, result.score), completedAt },
       create: { profileId, levelId, bestScore: result.score, completedAt },
     });
-    await tx.profile.update({ where: { id: profileId }, data: { xp: { increment: xpAwarded }, streak, lastActive: today } });
+    await tx.profile.update({
+      where: { id: profileId },
+      data: validated ? { xp: { increment: xpAwarded }, streak, lastActive: today } : { xp: { increment: xpAwarded } },
+    });
 
     const earned = [];
     const completedCount = await tx.levelProgress.count({
@@ -63,6 +98,10 @@ export async function submitAttempt(profileId: string, levelId: string, prompt: 
       const matching = await tx.badge.findMany({ where: { slug: { in: earned } }, select: { id: true } });
       await tx.userBadge.createMany({ data: matching.map(({ id }) => ({ profileId, badgeId: id })), skipDuplicates: true });
     }
-    return { attempt, score: result.score, feedback: result.feedback, criteria: result.criteria, xpAwarded, completed: Boolean(completedAt), livesRemaining: DAILY_ATTEMPTS - attemptsToday - 1 };
+    return {
+      attempt, score: result.score, feedback: result.feedback, criteria: result.criteria, rubric: result.rubric, status: result.status,
+      xpAwarded, evaluated: true, completed: Boolean(completedAt),
+      attemptsRemaining: Math.max(0, DAILY_ATTEMPTS - attemptsToday - 1), attemptsPerDay: DAILY_ATTEMPTS,
+    };
   });
 }

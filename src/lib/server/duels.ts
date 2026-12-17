@@ -119,7 +119,7 @@ export async function createDuel(profileId: string, objective: string, prompt: s
     throw new DomainError("Tu as créé cinq salles dans la dernière heure. Réessaie plus tard.", 429);
   }
 
-  const evaluation = evaluatePrompt(prompt, objective);
+  const evaluation = evaluatePrompt(prompt, objective, objective);
   for (let attempt = 0; attempt < 8; attempt += 1) {
     try {
       const duel = await db.duel.create({
@@ -165,7 +165,7 @@ export async function joinDuel(profileId: string, code: string, prompt: string):
       throw new DomainError("Un autre joueur vient de terminer ce duel avant toi.", 409);
     }
 
-    const score = evaluatePrompt(prompt, duel.objective).score;
+    const score = evaluatePrompt(prompt, duel.objective, duel.objective).score;
     const host = duel.entries[0] ?? null;
     const outcome = host ? duelOutcome(host.score, score) : "joiner";
     const xp = duelXp(outcome);

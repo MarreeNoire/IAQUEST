@@ -47,20 +47,21 @@ Le seed n’installe que les badges. Sans `curriculum:sync`, la carte est vide.
 
 ## Fonctionnalités serveur
 
-- Un profil invité créé automatiquement, avec cookie HTTP-only signé. Aucun nom n’est demandé au départ.
-- Un profil invité peut être **sécurisé** avec une adresse e-mail et un mot de passe (scrypt) depuis `/app/profile`, puis retrouvé depuis un autre navigateur. L’adresse reste privée et n’apparaît jamais dans le classement.
+- Un compte obligatoire, créé depuis `/inscription` avec une adresse e-mail et un mot de passe (scrypt), puis ouvert depuis `/connexion`. Aucun profil invité n’est créé.
+- Le cookie de session HTTP-only signé porte le compte connecté. Le layout `/app` et toutes les API de jeu le vérifient : sans compte, la leçon, la carte, les tentatives et les duels sont inaccessibles.
+- L’adresse e-mail reste privée et n’apparaît jamais dans le classement.
 - Des missions, tentatives, XP, progression et badges conservés dans PostgreSQL.
 - Cinq tentatives par jour, tous parcours confondus. La progression se débloque en terminant la mission précédente.
 - Des salles de duel à code, avec au plus deux participants et expiration après une heure. Les scores et les pseudos ne sont révélés qu’une fois le duel terminé, et seulement à ses participants. XP : 20 pour le vainqueur, 10 pour le perdant, 15 chacun en cas de nul.
 - Un classement établi à partir des XP conservés.
 - Une correction heuristique déterministe notée sur 100 (contexte, ton, format, contraintes, ancrage dans l’objectif), insensible aux accents. Elle n’appelle pas de modèle d’IA et la landing utilise exactement le même correcteur.
-- Un limiteur de débit en base : créations d’invités, réclamations de compte, connexions et créations de duel.
+- Un limiteur de débit en base : inscriptions, connexions et créations de duel.
 
 La landing reste accessible quand la base est absente. Les fonctions de jeu affichent alors un état d’indisponibilité au lieu de simuler une sauvegarde.
 
 ## Déploiement
 
-Une base fraîche ne contient **aucun joueur** : le seed installe seulement les badges, puis la synchronisation installe le curriculum. Les variables `DATABASE_URL`, `SESSION_SECRET` (32 caractères minimum), `SUPABASE_URL` et `SUPABASE_PUBLISHABLE_KEY` doivent être fournies par la plateforme d’hébergement.
+Une base fraîche ne contient **aucun joueur** : le seed installe seulement les badges, puis la synchronisation installe le curriculum. Les joueurs créent leur compte depuis `/inscription`. Les variables `DATABASE_URL`, `SESSION_SECRET` (32 caractères minimum), `SUPABASE_URL` et `SUPABASE_PUBLISHABLE_KEY` doivent être fournies par la plateforme d’hébergement.
 
 ```powershell
 npm ci
@@ -71,6 +72,8 @@ npm run build
 npm start
 ```
 
+Si Supabase n’est pas joignable, remplace `npm run curriculum:sync` par `npm run curriculum:import` : la commande installe les 16 leçons de `scripts/lessons` (avec leur QCM) directement dans la base, puis régénère `src/content/curriculum-index.json`. Ne lance pas `curriculum:sync` tant que Supabase contient encore les anciens cours : il archiverait les leçons importées.
+
 `db:deploy` applique les migrations sans le mode interactif de développement. `db:migrate` reste réservé au poste local. Pour repartir d’une base de test propre avant une mise en ligne, utiliser `npm run db:reset:players` : elle efface profils, tentatives, progression, badges gagnés, duels et compteurs, mais conserve le curriculum et le catalogue de badges.
 
 ## Commandes utiles
@@ -79,7 +82,7 @@ npm start
 - `npm run db:setup:local` : migrer, installer les badges et synchroniser le contenu.
 - `npm run db:deploy` : appliquer les migrations sur la base de déploiement.
 - `npm run db:reset:players` : effacer toutes les données joueurs en conservant le contenu et les badges.
-- `npm run db:purge` : supprimer les duels de plus de 30 jours, marquer les salles expirées et retirer les profils invités inactifs depuis 90 jours. Les comptes sécurisés et les profils ayant encore des tentatives ou des duels récents sont conservés.
+- `npm run db:purge` : supprimer les duels de plus de 30 jours, marquer les salles expirées et nettoyer les compteurs de limite périmés. Les comptes et leur progression sont conservés.
 - `npm run db:validate` : valider le schéma Prisma.
 - `npm run db:studio` : explorer une base configurée.
 - `npm run lint` : analyser le code.

@@ -1,55 +1,20 @@
 {
-  "generatedAt": "2026-12-06T23:51:48.331Z",
-  "courseCount": 7,
-  "lessonCount": 89,
+  "generatedAt": "2026-12-15T15:17:41.487Z",
+  "courseCount": 2,
+  "lessonCount": 16,
   "courses": [
     {
-      "slug": "academy-claude-101",
-      "title": "Travailler avec un assistant IA",
-      "description": "Apprends à formuler une demande claire, à travailler avec un assistant et à vérifier ses réponses.\n\n13 étapes · 2 h 10.",
-      "duration": "2 h 10 min",
-      "lessonCount": 13
+      "slug": "projects-claude",
+      "title": "Claude au quotidien",
+      "description": "Projects pour le contexte accumulé, connecteurs pour tes outils, Skills pour tes procédures : construis ton espace de travail avec Claude.",
+      "duration": "1 h 10 min",
+      "lessonCount": 3
     },
     {
-      "slug": "academy-claude-code-101",
-      "title": "Programmer avec un agent de code",
-      "description": "Apprends à confier une modification à un agent de code, puis à relire ce qu’il a changé.\n\n12 étapes · 2 h.",
-      "duration": "2 h",
-      "lessonCount": 12
-    },
-    {
-      "slug": "academy-ai-fluency-framework-foundations",
-      "title": "Construire une méthode de collaboration humain–IA",
-      "description": "Découvre comment répartir une tâche entre toi et l’IA, puis vérifier ce qu’elle produit.\n\n14 étapes · 2 h 20.",
-      "duration": "2 h 20 min",
-      "lessonCount": 14
-    },
-    {
-      "slug": "academy-ai-capabilities-and-limitations",
-      "title": "Comprendre les modèles génératifs",
-      "description": "Explore comment un modèle génère du texte, ce qu’il sait faire et les erreurs qu’il peut commettre.\n\n13 étapes · 2 h 10.",
-      "duration": "2 h 10 min",
-      "lessonCount": 13
-    },
-    {
-      "slug": "academy-introduction-to-claude-cowork",
-      "title": "Déléguer et superviser des tâches numériques",
-      "description": "Découvre comment confier à un agent un travail qui touche plusieurs fichiers ou outils.\n\n14 étapes · 2 h 20.",
-      "duration": "2 h 20 min",
-      "lessonCount": 14
-    },
-    {
-      "slug": "academy-introduction-to-model-context-protocol",
-      "title": "Relier une IA à ses outils avec MCP",
-      "description": "Explore la façon dont MCP relie un modèle à des outils, des ressources et des requêtes réutilisables.\n\n10 étapes · 1 h 40.",
-      "duration": "1 h 40 min",
-      "lessonCount": 10
-    },
-    {
-      "slug": "academy-claude-platform-101",
-      "title": "Créer un service avec une API de modèle",
-      "description": "Apprends à relier une application à un modèle et à prévoir ce qui se passe quand l’appel échoue.\n\n13 étapes · 2 h 10.",
-      "duration": "2 h 10 min",
+      "slug": "claude-101",
+      "title": "Claude 101",
+      "description": "Les fondamentaux de Claude, étape par étape : poser une demande claire, travailler avec un Project, connecter ses outils, créer des Skills et vérifier les réponses.",
+      "duration": "13 étapes",
       "lessonCount": 13
     }
   ]

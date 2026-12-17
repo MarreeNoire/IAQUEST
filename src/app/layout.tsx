@@ -9,6 +9,8 @@ import "@fontsource/ibm-plex-mono/500.css";
 import "@fontsource/ibm-plex-mono/700.css";
 import "./globals.css";
 import "./refoundation.css";
+import "./certifications.css";
+import "./lesson.css";
 import { site } from "@/config/site";
 import { ToastHost } from "@/components/ToastHost";
 

@@ -1,0 +1,62 @@
+/* Certifications : la section qui remplace les questionnaires des leçons. */
+.certification-intro { max-width: 760px; margin-bottom: 27px; padding: 18px 21px; border: 1px solid var(--line); background: var(--paper); }
+.certification-intro h2 { margin: 0 0 8px; font-size: 24px; }
+.certification-intro p { margin: 0; color: var(--muted); font-size: 14px; }
+.certification-intro strong { color: var(--ink); }
+
+.certification-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.certification-card { display: flex; flex-direction: column; gap: 12px; padding: 21px 22px; border: 1px solid var(--line); background: var(--paper); box-shadow: 0 8px 26px rgb(31 42 35 / 8%); }
+.certification-card-awarded { border-color: #A78649; box-shadow: inset 0 0 0 1px #E1C37E, 0 8px 26px rgb(31 42 35 / 10%); }
+.certification-card-head { display: flex; align-items: flex-start; gap: 12px; }
+.certification-card-head h2 { margin: 0 0 4px; font-size: clamp(21px, 2.2vw, 27px); }
+.certification-state { margin: 0; color: var(--terracotta); font: 700 11px var(--font-data); letter-spacing: .05em; text-transform: uppercase; }
+.certification-seal { width: 40px; height: 40px; display: grid; place-items: center; flex: none; color: var(--ink); background: var(--brass-light); clip-path: polygon(50% 0, 62% 34%, 96% 26%, 74% 55%, 98% 78%, 63% 78%, 50% 100%, 37% 78%, 2% 78%, 26% 55%, 4% 26%, 38% 34%); font-size: 17px; }
+.certification-copy { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.5; }
+.certification-meter { height: 6px; overflow: hidden; background: #DED5C0; }
+.certification-meter span { display: block; height: 100%; background: var(--pine-light); }
+.certification-progress { margin: -4px 0 0; color: var(--muted); font: 11px var(--font-data); }
+.certification-award { padding: 13px 15px; border: 1px solid #A78649; background: #EFE3C2; }
+.certification-award p { margin: 0; color: var(--muted); font-size: 12px; }
+.certification-award .certification-code { margin-bottom: 4px; color: var(--ink); font: 700 16px var(--font-data); letter-spacing: .06em; }
+.certification-award-large { margin: 18px 0 6px; }
+.certification-award-large .certification-code { font-size: 21px; }
+.certification-foot { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 11px; margin-top: auto; padding-top: 12px; border-top: 1px solid var(--line); }
+.certification-foot > span { color: var(--muted); font: 11px var(--font-data); }
+.certification-foot .game-button { min-height: 42px; padding: 9px 14px; font-size: 13px; }
+
+.certification-exam-head { max-width: 860px; margin-bottom: 18px; }
+.certification-exam-head p:not(.game-kicker) { margin-bottom: 9px; color: var(--muted); font-size: 14px; }
+.certification-exam-head strong { color: var(--ink); }
+.certification-exam { max-width: 880px; padding: clamp(20px, 3vw, 30px); border: 1px solid var(--line); background: var(--paper); box-shadow: 0 8px 26px rgb(31 42 35 / 8%); }
+.certification-exam .quiz-list { display: grid; gap: 22px; margin: 0; padding: 0; list-style: none; }
+.certification-exam fieldset { margin: 0; padding: 0; border: 0; }
+.certification-exam legend { padding: 0; margin-bottom: 10px; color: var(--ink); font-weight: 700; line-height: 1.45; }
+.certification-exam .quiz-option { display: flex; align-items: flex-start; gap: 10px; padding: 11px 13px; border: 1px solid #C8C2AE; background: #FCFAF3; font-size: 14px; line-height: 1.5; cursor: pointer; transition: border-color 120ms ease, background-color 120ms ease; }
+.certification-exam .quiz-option + .quiz-option { margin-top: 6px; }
+.certification-exam .quiz-option:hover { border-color: #A78649; background: #F5EEDC; }
+.certification-exam .quiz-option input { flex: none; margin-top: 3px; accent-color: #9B784B; }
+.certification-submit { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 13px; margin-top: 24px; padding-top: 17px; border-top: 1px solid var(--line); }
+.certification-submit > span { color: var(--muted); font: 11px var(--font-data); }
+.certification-result { max-width: 880px; padding: clamp(20px, 3vw, 30px); border: 1px solid #BC8B76; background: var(--paper); }
+.certification-result-passed { border-color: #84A08A; }
+.certification-result-score { display: flex; align-items: baseline; flex-wrap: wrap; gap: 5px 14px; margin: 0 0 12px; }
+.certification-result-score strong { color: var(--pine); font: 700 52px var(--font-data); line-height: 1; }
+.certification-result-score strong small { color: var(--muted); font-size: 16px; }
+.certification-result-score span { color: var(--muted); font: 12px var(--font-data); }
+.certification-result h2 { margin: 0 0 9px; font-size: clamp(25px, 3vw, 36px); }
+.certification-result > p:not(.certification-result-score) { max-width: 68ch; margin-bottom: 18px; color: var(--muted); font-size: 14px; }
+.certification-review { display: grid; gap: 13px; margin: 20px 0 0; padding: 0; list-style: none; }
+.certification-review-item { padding: 13px 15px; border-left: 3px solid #B27A6A; background: #F2E7DF; }
+.certification-review-item.is-correct { border-left-color: #7C9B78; background: #E7EFE3; }
+.certification-review-prompt { margin: 0 0 6px; color: var(--ink); font-weight: 700; font-size: 14px; line-height: 1.45; }
+.certification-review-answer { margin: 0 0 5px; font-size: 13px; }
+.certification-review-note { margin: 0; color: #4A4B3F; font-size: 13px; line-height: 1.55; }
+.certification-result-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 15px; margin-top: 22px; }
+
+@media (max-width: 760px) {
+  .certification-grid { grid-template-columns: 1fr; }
+  .certification-card { padding: 17px 16px; }
+  .certification-exam, .certification-result { padding: 17px 15px; }
+  .certification-submit { align-items: stretch; flex-direction: column; }
+  .certification-submit .game-button { width: 100%; }
+}

@@ -16,6 +16,7 @@ export type LandingStep = { title: string; text: string };
 export type LandingFaq = { question: string; answer: string };
 
 type Props = {
+  signedIn: boolean;
   siteName: string;
   courseCount: number;
   lessonCount: number;
@@ -50,7 +51,7 @@ function splitWords(element: HTMLElement) {
   return Array.from(element.querySelectorAll<HTMLElement>(".xp-word"));
 }
 
-export function LandingExperience({ siteName, courseCount, lessonCount, courses, chapters, steps, faq }: Props) {
+export function LandingExperience({ signedIn, siteName, courseCount, lessonCount, courses, chapters, steps, faq }: Props) {
   const rootRef = useRef<HTMLDivElement>(null);
   const [stage, setStage] = useState<{ quality: "low" | "high" } | null>(null);
 
@@ -297,7 +298,7 @@ export function LandingExperience({ siteName, courseCount, lessonCount, courses,
             <a href="#cours">Parcours</a>
             <a href="#faq">Questions</a>
           </nav>
-          <Link href="/app/map" className="xp-cta xp-cta-small" data-magnetic>Ouvrir la carte</Link>
+          <Link href={signedIn ? "/app/map" : "/connexion"} className="xp-cta xp-cta-small" data-magnetic>{signedIn ? "Ouvrir ma carte" : "Se connecter"}</Link>
         </div>
       </header>
 
@@ -311,7 +312,7 @@ export function LandingExperience({ siteName, courseCount, lessonCount, courses,
                 Pars des bases, essaie une méthode sur un exercice et avance sur la carte à mesure que tu progresses.
               </p>
               <div className="xp-hero-actions xp-hero-reveal">
-                <Link href="/app/map" className="xp-cta" data-magnetic>Entrer dans le royaume</Link>
+                <Link href={signedIn ? "/app/map" : "/inscription"} className="xp-cta" data-magnetic>{signedIn ? "Reprendre ma progression" : "Créer mon compte"}</Link>
                 <a href="#chapitres" className="xp-ghost">Voir les chapitres</a>
               </div>
             </div>
@@ -356,7 +357,7 @@ export function LandingExperience({ siteName, courseCount, lessonCount, courses,
               <p className="xp-kicker" data-reveal>Les parcours</p>
               <h2 id="xp-courses-title" className="xp-section-title" data-reveal>Sept routes vers l’IA.</h2>
             </div>
-            <Link href="/app/map" className="xp-ghost" data-reveal>Ouvrir la carte →</Link>
+            <Link href={signedIn ? "/app/map" : "/connexion"} className="xp-ghost" data-reveal>Ouvrir la carte →</Link>
           </div>
           <div className="xp-course-grid">
             {courses.map((course, index) => (
@@ -389,12 +390,17 @@ export function LandingExperience({ siteName, courseCount, lessonCount, courses,
           <p className="xp-kicker" data-reveal>PromptQuest · IAMODE</p>
           <h2 id="xp-final-title" className="xp-final-title" data-reveal>Choisis ton premier parcours.</h2>
           <p className="xp-final-text" data-reveal>La carte ouvre sur sept parcours. La première leçon prend une dizaine de minutes.</p>
-          <Link href="/app/map" className="xp-cta xp-cta-large" data-magnetic data-reveal>Entrer dans le royaume</Link>
+          <Link href={signedIn ? "/app/map" : "/inscription"} className="xp-cta xp-cta-large" data-magnetic data-reveal>{signedIn ? "Reprendre la carte" : "Créer mon compte"}</Link>
         </section>
       </main>
 
       <footer className="xp-footer">
         <Link href="/" className="xp-logo"><span className="xp-logo-mark" aria-hidden="true">P</span><span>{siteName}</span></Link>
+        <nav aria-label="Compte">
+          <Link href={signedIn ? "/app/map" : "/connexion"}>{signedIn ? "Ma carte" : "Se connecter"}</Link>
+          <Link href={signedIn ? "/app/profile" : "/inscription"}>{signedIn ? "Mon profil" : "Créer un compte"}</Link>
+          {signedIn ? <Link href="/deconnexion">Se déconnecter</Link> : null}
+        </nav>
       </footer>
     </div>
   );

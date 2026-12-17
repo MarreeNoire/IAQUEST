@@ -17,6 +17,9 @@ export async function POST(request: Request) {
   const limitKey = `account:login:${ip}`;
   try {
     const limit = await peekRateLimit(limitKey, LOGIN_FAILURES);
+    if (limit.unavailable) {
+      return NextResponse.json({ error: "Le service de compte est momentanément indisponible. Réessaie dans un instant." }, { status: 503 });
+    }
     if (!limit.allowed) {
       return NextResponse.json({ error: "Trop de tentatives de connexion. Réessaie dans quinze minutes." }, { status: 429 });
     }

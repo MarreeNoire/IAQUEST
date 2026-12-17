@@ -27,6 +27,7 @@ model Profile {
   progress    LevelProgress[]
   badges      UserBadge[]
   entries     DuelEntry[]
+  certifications Certification[]
 
   @@index([xp, createdAt])
   @@map("profiles")
@@ -42,6 +43,7 @@ model Territory {
   order       Int
   archivedAt  DateTime?
   levels      Level[]
+  certifications Certification[]
 
   @@index([order])
   @@index([archivedAt])
@@ -59,6 +61,7 @@ model Level {
   example     String          @db.Text
   exercise    String          @db.Text
   correction  String          @db.Text
+  quiz        Json?
   order       Int
   archivedAt  DateTime?
   attempts    Attempt[]
@@ -157,4 +160,20 @@ model RateLimit {
   resetAt DateTime
   @@index([resetAt])
   @@map("rate_limits")
+}
+
+model Certification {
+  profileId   String
+  territoryId String
+  profile     Profile   @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  territory   Territory @relation(fields: [territoryId], references: [id], onDelete: Cascade)
+  score       Int
+  total       Int
+  code        String    @unique
+  awardedAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@id([profileId, territoryId])
+  @@index([territoryId])
+  @@map("certifications")
 }

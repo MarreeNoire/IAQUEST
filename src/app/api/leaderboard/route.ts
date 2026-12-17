@@ -5,7 +5,13 @@ export const runtime = "nodejs";
 
 export async function GET() {
   try {
-    const players = await db.profile.findMany({ orderBy: [{ xp: "desc" }, { createdAt: "asc" }], take: 20, select: { handle: true, xp: true, streak: true } });
+    // Only real accounts appear in the ranking. Email addresses stay private.
+    const players = await db.profile.findMany({
+      where: { email: { not: null }, passwordHash: { not: null } },
+      orderBy: [{ xp: "desc" }, { createdAt: "asc" }],
+      take: 20,
+      select: { handle: true, xp: true, streak: true },
+    });
     return NextResponse.json({ players });
   } catch (error) {
     console.error("Leaderboard unavailable", error);

@@ -1,14 +1,14 @@
 import { NextResponse } from "next/server";
-import { cookies } from "next/headers";
 import { db } from "@/lib/server/db";
-import { profileIdFromToken, SESSION_COOKIE } from "@/lib/server/session";
+import { requireAccount } from "@/lib/server/session";
+import { DomainError } from "@/lib/server/errors";
+import { parseQuiz, publicQuiz } from "@/lib/quiz";
 
 export const runtime = "nodejs";
 
 export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
-    const profileId = profileIdFromToken((await cookies()).get(SESSION_COOKIE)?.value);
-    if (!profileId) return NextResponse.json({ error: "Ta session a expiré. Recharge la page pour reprendre." }, { status: 401 });
+    const { id: profileId } = await requireAccount();
 
     const { id } = await params;
     const level = await db.level.findUnique({
@@ -39,9 +39,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
       }
     }
 
-    const courseLessonCount = await db.level.count({
-      where: { territoryId: level.territoryId, archivedAt: null },
-    });
+    const courseLessonCount = await db.level.count({ where: { territoryId: level.territoryId, archivedAt: null } });
 
     return NextResponse.json({
       id: level.id,
@@ -55,11 +53,12 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
       objective: level.objective,
       lesson: level.lesson,
       example: level.example,
-      exercise: level.exercise,
-      correction: level.correction,
+      quiz: publicQuiz(parseQuiz(level.quiz)),
       completed: Boolean(level.progress[0]?.completedAt),
+      bestScore: level.progress[0]?.bestScore ?? 0,
     }, { headers: { "Cache-Control": "private, no-store" } });
   } catch (error) {
+    if (error instanceof DomainError) return NextResponse.json({ error: error.message }, { status: error.status });
     console.error("Lesson unavailable", error);
     return NextResponse.json({ error: "Cette leçon ne peut pas être chargée pour le moment. Réessaie dans un instant." }, { status: 503 });
   }
