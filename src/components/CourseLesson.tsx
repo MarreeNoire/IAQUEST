@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { AppShell } from "@/components/AppShell";
+import { LessonAudio } from "@/components/LessonAudio";
 import { useGame } from "@/components/GameProvider";
 import type { QuizItemResult, QuizQuestionView } from "@/lib/quiz";
 
@@ -144,6 +145,8 @@ export function CourseLesson({ levelId }: { levelId: string }) {
 
       <div className="lesson-layout">
         <article className="lesson-main">
+          <LessonAudio key={levelId} title={lesson.title} objective={lesson.objective} lessonText={lesson.lesson} example={lesson.example} />
+
           <section className="lesson-chapter" aria-labelledby="lesson-retenir">
             <div className="lesson-chapter-head">
               <span className="lesson-chapter-index" aria-hidden="true">01</span>

@@ -59,7 +59,12 @@ const faq = [
 ];
 
 export default async function Home() {
-  const signedIn = Boolean(await getAccount((await cookies()).get(SESSION_COOKIE)?.value));
+  let signedIn = false;
+  try {
+    signedIn = Boolean(await getAccount((await cookies()).get(SESSION_COOKIE)?.value));
+  } catch {
+    // La page d'accueil reste accessible si la base est indisponible.
+  }
   return (
     <LandingExperience
       signedIn={signedIn}
