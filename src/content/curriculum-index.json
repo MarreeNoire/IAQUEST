@@ -1,15 +1,8 @@
 {
-  "generatedAt": "2026-12-18T17:34:38.667Z",
-  "courseCount": 2,
-  "lessonCount": 16,
+  "generatedAt": "2026-12-18T17:41:50.790Z",
+  "courseCount": 1,
+  "lessonCount": 13,
   "courses": [
-    {
-      "slug": "projects-claude",
-      "title": "Claude au quotidien",
-      "description": "Projects pour le contexte accumulé, connecteurs pour tes outils, Skills pour tes procédures : construis ton espace de travail avec Claude.",
-      "duration": "1 h 10 min",
-      "lessonCount": 3
-    },
     {
       "slug": "claude-101",
       "title": "Claude 101",
