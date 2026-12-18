@@ -4,7 +4,6 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { GameHUD } from "@/components/GameHUD";
 import { GameNavigation } from "@/components/GameNavigation";
-import { RealmScene3D } from "@/components/RealmScene3D";
 import { useGame, type MapTerritory } from "@/components/GameProvider";
 
 function completedCount(territory: MapTerritory) {
@@ -30,7 +29,6 @@ export default function Home() {
   const [selected, setSelected] = useState(0);
   const territory = territories[selected];
   const nextLevel = useMemo(() => territory?.levels.find((level) => level.unlocked && !level.completed), [territory]);
-  const progress = territories.length > 1 ? selected / (territories.length - 1) : 0;
   const nextTerritory = useMemo(
     () => territories.find((item) => item.levels.some((level) => level.id === player?.nextLevel?.id)),
     [territories, player],
@@ -55,8 +53,7 @@ export default function Home() {
 
       <div className="realm-dashboard">
         <section className="realm-map-panel" aria-labelledby="realm-map-title">
-          <div className="panel-heading"><div><p className="panel-overline">La carte</p><h2 id="realm-map-title">{territory?.title ?? "Vue d’ensemble"}</h2></div><span className="map-coordinate">{territories.length} parcours</span></div>
-          <div className="realm-map-stage"><RealmScene3D progress={progress} selectedRegion={selected} regions={territories.map((item) => ({ title: item.title, unlocked: item.levels.some((level) => level.unlocked) }))} onSelectRegion={setSelected}/><span className="map-region-callout">{territory?.title ?? "Chargement de la carte…"}</span></div>
+          <div className="panel-heading"><div><p className="panel-overline">Ton parcours</p><h2 id="realm-map-title">{territory?.title ?? "Vue d’ensemble"}</h2></div><span className="map-coordinate">{territories.length} parcours</span></div>
           <div className="realm-region-rail" aria-label="Choisir un territoire">{territories.map((item, index) => <button key={item.id} type="button" onClick={() => setSelected(index)} className={selected === index ? "region-tab region-tab-active" : "region-tab"} aria-pressed={selected === index} aria-label={`${item.title}${item.levels.some((level) => level.unlocked) ? "" : ", verrouillé"}`}><span>{String(index + 1).padStart(2, "0")}</span><strong>{item.title}</strong><small>{completedCount(item)}/{item.lessonCount}</small></button>)}</div>
         </section>
 
