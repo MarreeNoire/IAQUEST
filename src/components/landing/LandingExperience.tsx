@@ -293,7 +293,7 @@ export function LandingExperience({ signedIn, siteName, courseCount, lessonCount
             <span>{siteName}</span>
           </Link>
           <nav className="xp-nav" aria-label="Navigation principale">
-            <Link href="/app">Le royaume</Link>
+            <Link href="/app">Jouer</Link>
             <Link href="/app/map">La carte</Link>
             <Link href="/app/arena">L’arène</Link>
             <Link href="/app/certifications">Certificats</Link>
@@ -392,7 +392,7 @@ export function LandingExperience({ signedIn, siteName, courseCount, lessonCount
             <p className="xp-kicker" data-reveal>PromptQuest · IAMODE</p>
             <h2 id="xp-final-title" className="xp-final-title" data-reveal>Commence ta première leçon.</h2>
             <p className="xp-final-text" data-reveal>Ouvre la carte et lance-toi : la première leçon prend une dizaine de minutes.</p>
-            <Link href={signedIn ? "/app/map" : "/inscription"} className="xp-cta xp-cta-large" data-magnetic data-reveal>{signedIn ? "Reprendre la carte" : "Créer mon compte"}</Link>
+            <Link href={signedIn ? "/app/map" : "/inscription"} className="xp-cta xp-cta-large" data-magnetic data-reveal>{signedIn ? "Commencer à jouer" : "Créer mon compte"}</Link>
           </div>
         </section>
       </main>

@@ -76,7 +76,7 @@ export default function ProfilePage() {
         <HandleForm key={player.id} initial={player.handle} />
         <p className="account-summary">Connecté avec <strong>{player.email}</strong>. Ta progression est enregistrée sur ce compte : tu peux le retrouver depuis n’importe quel navigateur.</p>
         <div className="account-actions">
-          <Link className="game-button game-button-gold" href="/app/map">Reprendre la carte</Link>
+          <Link className="game-button game-button-gold" href="/app/map">Commencer à jouer</Link>
           <Link className="game-button" href="/deconnexion">Se déconnecter</Link>
         </div>
       </section>

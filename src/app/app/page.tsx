@@ -35,7 +35,7 @@ export default function Home() {
     <a className="skip-link" href="#contenu">Aller au contenu</a>
     <GameHUD/>
     <div className="game-content" id="contenu" tabIndex={-1}>
-      <header className="game-page-heading"><div><p className="game-kicker">Ton espace de jeu</p><h1>Le royaume</h1><p>{player ? `Bonjour ${player.handle}. Où veux-tu reprendre ?` : "Choisis ton parcours et reprends ta progression."}</p></div><Link href="/app/map" className="text-action">Voir la carte <span aria-hidden="true">→</span></Link></header>
+      <header className="game-page-heading"><div><p className="game-kicker">Ton espace de jeu</p><h1>Jouer</h1><p>{player ? `Bonjour ${player.handle}. Où veux-tu reprendre ?` : "Choisis ton parcours et reprends ta progression."}</p></div><Link href="/app/map" className="text-action">Voir la carte <span aria-hidden="true">→</span></Link></header>
 
       {error ? <p className="service-state" role="status">{error}</p> : null}
 
