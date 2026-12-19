@@ -388,10 +388,12 @@ export function LandingExperience({ signedIn, siteName, courseCount, lessonCount
         </section>
 
         <section className="xp-final" aria-labelledby="xp-final-title">
-          <p className="xp-kicker" data-reveal>PromptQuest · IAMODE</p>
-          <h2 id="xp-final-title" className="xp-final-title" data-reveal>Commence ta première leçon.</h2>
-          <p className="xp-final-text" data-reveal>Ouvre la carte et lance-toi : la première leçon prend une dizaine de minutes.</p>
-          <Link href={signedIn ? "/app/map" : "/inscription"} className="xp-cta xp-cta-large" data-magnetic data-reveal>{signedIn ? "Reprendre la carte" : "Créer mon compte"}</Link>
+          <div className="xp-final-card">
+            <p className="xp-kicker" data-reveal>PromptQuest · IAMODE</p>
+            <h2 id="xp-final-title" className="xp-final-title" data-reveal>Commence ta première leçon.</h2>
+            <p className="xp-final-text" data-reveal>Ouvre la carte et lance-toi : la première leçon prend une dizaine de minutes.</p>
+            <Link href={signedIn ? "/app/map" : "/inscription"} className="xp-cta xp-cta-large" data-magnetic data-reveal>{signedIn ? "Reprendre la carte" : "Créer mon compte"}</Link>
+          </div>
         </section>
       </main>
 
