@@ -227,15 +227,13 @@ img, svg { max-width: 100%; }
 .error-actions .game-button { margin-top: 0; }
 
 .realm-dashboard { display: grid; grid-template-columns: minmax(0, 1.52fr) minmax(275px, .68fr); align-items: start; gap: 18px; }
-.realm-map-panel, .quest-panel, .campaign-map-frame, .campaign-detail, .app-panel { border: 1px solid var(--line); background: var(--paper); box-shadow: 0 8px 26px rgb(31 42 35 / 8%); }
+.realm-map-panel, .quest-panel, .campaign-detail, .app-panel { border: 1px solid var(--line); background: var(--paper); box-shadow: 0 8px 26px rgb(31 42 35 / 8%); }
 .realm-map-panel { min-width: 0; padding: clamp(15px, 2vw, 24px); }
 .panel-heading { display: flex; justify-content: space-between; align-items: center; gap: 18px; }
 .panel-heading h2 { margin: 0; font-size: clamp(22px, 2.6vw, 34px); letter-spacing: -.025em; }
 .panel-overline { margin-bottom: 6px; font-size: 9px; }
 .map-coordinate { color: var(--muted); font: 9px var(--font-data); text-align: right; }
-.realm-map-stage { position: relative; height: clamp(300px, 39vw, 520px); margin-top: 17px; overflow: hidden; background: var(--ink); }
-.map-region-callout { position: absolute; right: 14px; bottom: 14px; padding: 8px 11px; color: var(--paper); border-left: 2px solid var(--brass); background: rgb(29 41 39 / 87%); font: 12px var(--font-display); pointer-events: none; }
-.realm-region-rail { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 5px; padding-top: 13px; }
+.realm-region-rail { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 5px; margin-top: 17px; padding-top: 13px; border-top: 1px solid var(--line); }
 .region-tab { min-height: 53px; display: grid; grid-template-columns: 26px minmax(0,1fr) auto; align-items: center; gap: 7px; padding: 6px 8px; text-align: left; border: 1px solid transparent; background: transparent; cursor: pointer; }
 .region-tab:hover { background: #ECE4D1; }
 .region-tab-active { border-color: #A78649; background: #EADFBE; }
@@ -284,8 +282,6 @@ img, svg { max-width: 100%; }
 .parcours-card-locked { opacity: .72; }
 
 .campaign-map-panel { display: grid; grid-template-columns: minmax(0,1.15fr) minmax(320px,.85fr); align-items: stretch; gap: 17px; }
-.campaign-map-frame { position: sticky; top: 92px; min-height: 460px; overflow: hidden; background: var(--ink); }
-.campaign-map-frame .realm-scene { position: absolute; inset: 0; }
 .campaign-map-title { position: absolute; right: 14px; bottom: 14px; left: 14px; display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; color: var(--paper); background: rgb(29 41 39 / 87%); border-left: 2px solid var(--brass); pointer-events: none; }
 .campaign-map-title span { color: #D8D2C0; font: 9px var(--font-data); text-transform: uppercase; }
 .campaign-map-title strong { font: 700 19px var(--font-display); }
@@ -503,11 +499,9 @@ img, svg { max-width: 100%; }
   .landing-method-section, .landing-arena-section, .landing-progress-section, .landing-faq { grid-template-columns: 1fr; }
   .method-workbench { max-width: none; }
   .campaign-map-panel { grid-template-columns: 1fr; }
-  .campaign-map-frame { position: relative; top: auto; min-height: 380px; }
   .realm-dashboard { grid-template-columns: 1fr; }
   .realm-stats { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .quest-panel { position: static; }
-  .realm-region-rail { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .app-content, .game-content { width: min(100% - 36px, 1420px); }
 }
 
@@ -550,12 +544,10 @@ img, svg { max-width: 100%; }
   .game-page-heading { align-items: start; flex-direction: column; margin-bottom: 25px; }
   .game-page-heading h1 { font-size: 42px; }
   .realm-map-panel { padding: 12px; }
-  .realm-map-stage { height: 330px; }
   .map-coordinate { max-width: 90px; font-size: 8px; }
   .region-tab { min-height: 49px; grid-template-columns: 21px minmax(0,1fr) auto; gap: 5px; padding-inline: 4px; }
   .region-tab strong { font-size: 9px; }
   .kingdom-note { align-items: start; flex-direction: column; }
-  .campaign-map-frame { min-height: 310px; }
   .campaign-detail-heading { align-items: start; flex-direction: column; }
   .campaign-source { justify-items: start; text-align: left; }
   .campaign-level-list a, .campaign-level-list li > div { grid-template-columns: 32px minmax(0,1fr); }
