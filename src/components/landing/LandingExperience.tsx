@@ -293,10 +293,11 @@ export function LandingExperience({ signedIn, siteName, courseCount, lessonCount
             <span>{siteName}</span>
           </Link>
           <nav className="xp-nav" aria-label="Navigation principale">
-            <a href="#chapitres">Chapitres</a>
-            <a href="#methode">Méthode</a>
-            <a href="#cours">Parcours</a>
-            <a href="#faq">Questions</a>
+            <Link href="/app">Le royaume</Link>
+            <Link href="/app/map">La carte</Link>
+            <Link href="/app/arena">L’arène</Link>
+            <Link href="/app/certifications">Certificats</Link>
+            <Link href="/app/profile">Profil</Link>
           </nav>
           <Link href={signedIn ? "/app/map" : "/connexion"} className="xp-cta xp-cta-small" data-magnetic>{signedIn ? "Ouvrir ma carte" : "Se connecter"}</Link>
         </div>

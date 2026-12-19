@@ -37,6 +37,15 @@ export const credentialsInput = z.object({
   password: z.string().min(10, "Le mot de passe doit contenir au moins 10 caractères.").max(200, "Le mot de passe est trop long."),
 });
 
+export const handleInput = z.object({
+  handle: z
+    .string()
+    .trim()
+    .min(3, "Le pseudo doit contenir au moins 3 caractères.")
+    .max(24, "Le pseudo ne peut pas dépasser 24 caractères.")
+    .regex(/^[\p{L}\p{N} _.-]+$/u, "Le pseudo ne contient que des lettres, des chiffres, des espaces, des tirets et des points."),
+});
+
 export class RequestBodyError extends Error {
   constructor(message: string, readonly status: number) { super(message); }
 }

@@ -337,6 +337,15 @@ img, svg { max-width: 100%; }
 .account-summary { max-width: 70ch; margin: 0; color: var(--muted); }
 .account-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
 .account-actions .game-button { margin-top: 0; }
+.handle-form { margin-top: 18px; }
+.handle-form label { margin-top: 0; }
+.handle-row { display: flex; flex-wrap: wrap; align-items: stretch; gap: 10px; }
+.handle-row input { flex: 1 1 220px; max-width: 340px; }
+.handle-row .game-button { margin-top: 0; }
+.handle-help { margin: 7px 0 0; color: var(--muted); font-size: 12px; }
+.handle-message { margin: 8px 0 0; font-size: 13px; font-weight: 700; }
+.handle-message-ok { color: var(--pine); }
+.handle-message-error { color: #9B3B2A; }
 .app-feedback-success { padding: 12px 14px; border-left: 3px solid var(--pine); color: var(--ink); background: #E7EFE2; }
 
 .exercise { max-width: 1100px; }
