@@ -6,58 +6,59 @@ import { SESSION_COOKIE, getAccount } from "@/lib/server/session";
 import "./experience.css";
 
 const courseCount = courses.length;
+const onlyCourse = courseCount === 1 ? courses[0] : null;
 
 const chapters: LandingChapter[] = [
   {
     number: "02",
     kicker: "Le problème",
-    title: "On oublie vite ce qu’on lit sur l’IA.",
-    text: "Un article se lit une fois, puis il sort de la tête. Pour retenir, il faut s’exercer : répondre, se tromper, recommencer.",
+    title: "Lire ne suffit pas.",
+    text: "Tu lis un article sur l’IA, et trois jours plus tard il ne reste rien. Pour retenir, il faut t’y mettre : répondre, te tromper, recommencer.",
   },
   {
     number: "03",
-    kicker: "La solution",
-    title: "Une carte, pas un sommaire.",
-    text: "Chaque parcours regroupe des leçons courtes. Tu lis une leçon, tu réponds à un QCM de 3 questions, puis l’étape suivante s’ouvre.",
+    kicker: "La méthode",
+    title: "Avance leçon par leçon.",
+    text: "Ouvre un parcours, lis une leçon courte, réponds à 3 questions. Si tout est juste, passe à la suivante.",
   },
   {
     number: "04",
-    kicker: "Les fonctionnalités",
-    title: "À la fin de chaque leçon, un QCM de 3 questions.",
-    text: "Une explication courte, un exemple, puis 3 questions pour vérifier que tu as compris. La correction s’affiche tout de suite.",
+    kicker: "Dans l’application",
+    title: "Réponds à un QCM à la fin de chaque leçon.",
+    text: "Relis l’essentiel, regarde un exemple, puis coche tes réponses. La correction tombe tout de suite, avec une explication.",
     points: [
-      "3 questions par leçon, corrigées immédiatement",
+      "3 questions par leçon, corrigées tout de suite",
       "Une explication pour chaque réponse",
-      "Des duels dans l’arène : un objectif, deux consignes, un score",
-      "Des XP, des badges et un certificat à la fin du parcours",
+      "Affronte un autre joueur dans l’arène : un objectif, deux consignes, un score",
+      "Gagne des XP, des badges et un certificat à la fin du parcours",
     ],
   },
   {
     number: "05",
-    kicker: "La preuve",
-    title: `${courseCount === 1 ? "Un parcours" : `${courseCount} parcours`}, ${curriculumLessonCount} leçons, aucune vidéo à subir.`,
-    text: "Le contenu est écrit pour IAMODE et vit dans l’application : chaque leçon se termine par un QCM corrigé et compte dans ta progression.",
+    kicker: "Le programme",
+    title: `${onlyCourse ? `Un parcours, ${onlyCourse.lessonCount} leçons, aucune vidéo.` : `${courseCount} parcours, ${curriculumLessonCount} leçons, aucune vidéo.`}`,
+    text: "Tout est écrit pour IAMODE et reste dans l’application. Chaque leçon se termine par un QCM et compte dans ta progression.",
     points: [
-      `${courseCount === 1 ? "1 parcours" : `${courseCount} parcours thématiques`}, des bases aux agents`,
+      onlyCourse ? "1 parcours, des bases aux Projects, aux Skills et aux connecteurs" : `${courseCount} parcours, des bases aux agents`,
       `${curriculumLessonCount} leçons avec QCM`,
       "Un examen de 10 questions pour obtenir le certificat",
-      "Une progression conservée d’une visite à l’autre",
+      "Ta progression est gardée d’une visite à l’autre",
     ],
   },
 ];
 
 const steps = [
-  { title: "Choisis un parcours", text: "La carte présente les leçons du parcours, dans l’ordre." },
-  { title: "Lis la leçon", text: "Une explication courte, un exemple et les points à retenir." },
-  { title: "Réponds au QCM", text: "3 questions par leçon, autant d’essais que tu veux. Quand toutes les réponses sont bonnes, l’étape suivante s’ouvre et tu gagnes des XP." },
+  { title: "Choisis une leçon", text: "Ouvre la carte et commence par la première leçon du parcours." },
+  { title: "Lis l’essentiel", text: "Une explication courte, un exemple et les points à retenir." },
+  { title: "Réponds aux 3 questions", text: "Autant d’essais que tu veux. Si tout est juste, la leçon suivante s’ouvre et tu gagnes des XP." },
 ];
 
 const faq = [
-  { question: "Faut-il un compte pour jouer ?", answer: "Oui. La connexion est obligatoire avant de commencer une leçon, pour que ta progression, tes XP et tes badges soient enregistrés sur ton compte." },
-  { question: "Qui a préparé les cours ?", answer: "Ils ont été écrits pour IAMODE. Chaque leçon contient une explication, un exemple et un QCM de 3 questions." },
-  { question: "Comment avance-t-on ?", answer: "Choisis un parcours, lis une leçon puis réponds aux 3 questions du QCM. Quand toutes les réponses sont bonnes, la suite s’ouvre et tu gagnes des XP." },
-  { question: "Est-ce qu’il faut déjà connaître l’IA ?", answer: "Non. Le parcours Claude 101 commence par les bases, sans rien supposer." },
-  { question: "Y a-t-il un certificat ?", answer: "Oui. Quand tu as terminé toutes les leçons d’un parcours, tu passes un examen de 10 questions. À partir de 80 % de bonnes réponses, tu reçois ta certification IAMODE." },
+  { question: "Faut-il un compte pour jouer ?", answer: "Oui. Connecte-toi avant de commencer une leçon : ta progression, tes XP et tes badges sont enregistrés sur ton compte." },
+  { question: "Qui a préparé les cours ?", answer: "L’équipe IAMODE. Chaque leçon tient en une explication, un exemple et un QCM de 3 questions." },
+  { question: "Comment avance-t-on ?", answer: "Choisis un parcours, lis la leçon, réponds aux 3 questions. Avec 3 bonnes réponses, débloque la suite et gagne des XP." },
+  { question: "Est-ce qu’il faut déjà connaître l’IA ?", answer: "Non. Commence par Claude 101 : la première leçon part de zéro." },
+  { question: "Y a-t-il un certificat ?", answer: "Oui. Termine les 13 leçons, passe l’examen de 10 questions et obtiens ta certification IAMODE avec au moins 80 % de bonnes réponses." },
 ];
 
 export default async function Home() {

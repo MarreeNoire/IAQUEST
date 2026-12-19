@@ -339,8 +339,8 @@ export function LandingExperience({ signedIn, siteName, courseCount, lessonCount
         </section>
 
         <section id="methode" className="xp-section xp-method" aria-labelledby="xp-method-title" tabIndex={-1}>
-          <p className="xp-kicker" data-reveal>Comment ça se passe</p>
-          <h2 id="xp-method-title" className="xp-section-title" data-reveal>Trois temps, à chaque leçon.</h2>
+          <p className="xp-kicker" data-reveal>La méthode</p>
+          <h2 id="xp-method-title" className="xp-section-title" data-reveal>Fais trois choses à chaque leçon.</h2>
           <ol className="xp-steps">
             {steps.map((step, index) => (
               <li className="xp-step" key={step.title} data-reveal>
@@ -356,9 +356,9 @@ export function LandingExperience({ signedIn, siteName, courseCount, lessonCount
           <div className="xp-courses-head">
             <div>
               <p className="xp-kicker" data-reveal>Les parcours</p>
-              <h2 id="xp-courses-title" className="xp-section-title" data-reveal>{courseCount === 1 ? "Un parcours pour commencer." : `${courseCount} parcours vers l’IA.`}</h2>
+              <h2 id="xp-courses-title" className="xp-section-title" data-reveal>{courses.length === 1 ? `Commence par ${courses[0].title}.` : `Choisis parmi ${courseCount} parcours.`}</h2>
             </div>
-            <Link href={signedIn ? "/app/map" : "/connexion"} className="xp-ghost" data-reveal>Ouvrir la carte →</Link>
+            <Link href={signedIn ? "/app/map" : "/connexion"} className="xp-ghost" data-reveal>Ouvre la carte →</Link>
           </div>
           <div className="xp-course-grid">
             {courses.map((course, index) => (
@@ -375,7 +375,7 @@ export function LandingExperience({ signedIn, siteName, courseCount, lessonCount
         <section id="faq" className="xp-section xp-faq" aria-labelledby="xp-faq-title" tabIndex={-1}>
           <div>
             <p className="xp-kicker" data-reveal>Questions fréquentes</p>
-            <h2 id="xp-faq-title" className="xp-section-title" data-reveal>Avant de te lancer.</h2>
+            <h2 id="xp-faq-title" className="xp-section-title" data-reveal>Garde ces réponses sous la main.</h2>
           </div>
           <div className="xp-faq-list" data-reveal>
             {faq.map((item) => (
@@ -389,8 +389,8 @@ export function LandingExperience({ signedIn, siteName, courseCount, lessonCount
 
         <section className="xp-final" aria-labelledby="xp-final-title">
           <p className="xp-kicker" data-reveal>PromptQuest · IAMODE</p>
-          <h2 id="xp-final-title" className="xp-final-title" data-reveal>Choisis ton premier parcours.</h2>
-          <p className="xp-final-text" data-reveal>La carte ouvre sur {courseCount === 1 ? "un parcours" : `${courseCount} parcours`}. La première leçon prend une dizaine de minutes.</p>
+          <h2 id="xp-final-title" className="xp-final-title" data-reveal>Commence ta première leçon.</h2>
+          <p className="xp-final-text" data-reveal>Ouvre la carte et lance-toi : la première leçon prend une dizaine de minutes.</p>
           <Link href={signedIn ? "/app/map" : "/inscription"} className="xp-cta xp-cta-large" data-magnetic data-reveal>{signedIn ? "Reprendre la carte" : "Créer mon compte"}</Link>
         </section>
       </main>
