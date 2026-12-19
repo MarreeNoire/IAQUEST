@@ -6,7 +6,9 @@ const globalForPrisma = globalThis as unknown as { promptQuestDb?: PrismaClient 
 function createDatabase() {
   const connectionString = process.env.DATABASE_URL;
   if (!connectionString) throw new Error("DATABASE_URL is not configured");
-  const adapter = new PrismaPg({ connectionString, connectionTimeoutMillis: 5000 });
+  // Serverless: keep the pool small. Production uses the Supabase transaction
+  // pooler (port 6543), which shares connections between functions.
+  const adapter = new PrismaPg({ connectionString, connectionTimeoutMillis: 5000, max: 2 });
   return new PrismaClient({ adapter });
 }
 
