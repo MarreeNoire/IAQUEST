@@ -9,8 +9,8 @@ const chapters: LandingChapter[] = [
   {
     number: "02",
     kicker: "Le problème",
-    title: "Lire sur l’IA ne change rien à ta façon de travailler.",
-    text: "Un article se retient mal, une démo s’oublie vite. Ce qui reste, c’est ce que tu as écrit toi-même, essayé, puis corrigé.",
+    title: "On oublie vite ce qu’on lit sur l’IA.",
+    text: "Un article se lit une fois, puis il sort de la tête. Pour retenir, il faut essayer soi-même : écrire une demande, regarder ce qui marche et recommencer.",
   },
   {
     number: "03",
