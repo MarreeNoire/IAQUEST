@@ -227,19 +227,10 @@ img, svg { max-width: 100%; }
 .error-actions .game-button { margin-top: 0; }
 
 .realm-dashboard { display: grid; grid-template-columns: minmax(0, 1.52fr) minmax(275px, .68fr); align-items: start; gap: 18px; }
-.realm-map-panel, .quest-panel, .campaign-detail, .app-panel { border: 1px solid var(--line); background: var(--paper); box-shadow: 0 8px 26px rgb(31 42 35 / 8%); }
-.realm-map-panel { min-width: 0; padding: clamp(15px, 2vw, 24px); }
+.parcours-section, .quest-panel, .campaign-detail, .app-panel { border: 1px solid var(--line); background: var(--paper); box-shadow: 0 8px 26px rgb(31 42 35 / 8%); }
 .panel-heading { display: flex; justify-content: space-between; align-items: center; gap: 18px; }
 .panel-heading h2 { margin: 0; font-size: clamp(22px, 2.6vw, 34px); letter-spacing: -.025em; }
 .panel-overline { margin-bottom: 6px; font-size: 9px; }
-.map-coordinate { color: var(--muted); font: 9px var(--font-data); text-align: right; }
-.realm-region-rail { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 5px; margin-top: 17px; padding-top: 13px; border-top: 1px solid var(--line); }
-.region-tab { min-height: 53px; display: grid; grid-template-columns: 26px minmax(0,1fr) auto; align-items: center; gap: 7px; padding: 6px 8px; text-align: left; border: 1px solid transparent; background: transparent; cursor: pointer; }
-.region-tab:hover { background: #ECE4D1; }
-.region-tab-active { border-color: #A78649; background: #EADFBE; }
-.region-tab > span { color: var(--terracotta); font: 10px var(--font-data); }
-.region-tab strong { overflow: hidden; font: 700 11px var(--font-display); text-overflow: ellipsis; }
-.region-tab small { color: var(--muted); font: 9px var(--font-data); }
 .quest-panel { position: sticky; top: 92px; padding: clamp(18px, 2.4vw, 28px); }
 .quest-seal { width: 38px; height: 38px; display: grid; place-items: center; color: var(--ink); background: var(--brass-light); clip-path: polygon(50% 0,62% 35%,98% 35%,69% 56%,80% 95%,50% 71%,20% 95%,31% 56%,2% 35%,38% 35%); }
 .next-quest { margin-top: 28px; padding-top: 21px; border-top: 1px solid var(--line); }
@@ -261,11 +252,11 @@ img, svg { max-width: 100%; }
 .realm-stat strong { display: block; margin-top: 5px; font: 700 clamp(21px,2.3vw,29px) var(--font-display); letter-spacing: -.03em; }
 .realm-stat strong i { margin-left: 2px; color: var(--muted); font: 400 13px var(--font-data); font-style: normal; }
 .realm-stat span { color: var(--muted); font: 10px var(--font-data); }
-.parcours-section { margin-top: 22px; }
-.parcours-heading { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
-.parcours-heading h2 { margin: 0; font-size: clamp(20px,2.4vw,28px); letter-spacing: -.02em; }
-.parcours-heading p { margin: 0; color: var(--muted); font-size: 12px; text-align: right; }
-.parcours-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px,1fr)); gap: 12px; margin-top: 14px; }
+.parcours-section { min-width: 0; padding: clamp(18px, 2.4vw, 28px); }
+.parcours-heading { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+.parcours-heading h2 { margin: 0; font-size: clamp(22px, 2.6vw, 34px); letter-spacing: -.025em; }
+.parcours-heading p { margin: 0; max-width: 34ch; color: var(--muted); font-size: 12px; text-align: right; }
+.parcours-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px,1fr)); gap: 12px; margin-top: 18px; }
 .parcours-card { display: grid; gap: 8px; padding: 15px 16px 13px; border: 1px solid var(--line); color: var(--ink); background: var(--paper); box-shadow: 0 8px 24px rgb(31 42 35 / 6%); transition: border-color .2s, transform .2s; }
 .parcours-card:hover { border-color: #A78649; transform: translateY(-2px); }
 .parcours-card-top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
@@ -543,10 +534,7 @@ img, svg { max-width: 100%; }
   .app-content, .game-content { width: calc(100% - 28px); padding-top: 33px; padding-bottom: 60px; }
   .game-page-heading { align-items: start; flex-direction: column; margin-bottom: 25px; }
   .game-page-heading h1 { font-size: 42px; }
-  .realm-map-panel { padding: 12px; }
-  .map-coordinate { max-width: 90px; font-size: 8px; }
-  .region-tab { min-height: 49px; grid-template-columns: 21px minmax(0,1fr) auto; gap: 5px; padding-inline: 4px; }
-  .region-tab strong { font-size: 9px; }
+  .parcours-section { padding: 14px; }
   .kingdom-note { align-items: start; flex-direction: column; }
   .campaign-detail-heading { align-items: start; flex-direction: column; }
   .campaign-source { justify-items: start; text-align: left; }
@@ -577,7 +565,7 @@ img, svg { max-width: 100%; }
 
 @media (forced-colors: active) {
   :focus-visible { outline: 3px solid Highlight; }
-  .landing-button, .game-button, .region-tab, .campaign-territory { border: 1px solid ButtonText; }
+  .landing-button, .game-button, .campaign-territory { border: 1px solid ButtonText; }
 }
 
 /* ---------- HUD : un seul langage visuel ---------- */

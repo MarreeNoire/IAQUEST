@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import Link from "next/link";
 import { GameHUD } from "@/components/GameHUD";
 import { GameNavigation } from "@/components/GameNavigation";
@@ -8,10 +8,6 @@ import { useGame, type MapTerritory } from "@/components/GameProvider";
 
 function completedCount(territory: MapTerritory) {
   return territory.levels.filter((level) => level.completed).length;
-}
-
-function nextOpenLesson(territory: MapTerritory) {
-  return territory.levels.find((level) => level.unlocked && !level.completed);
 }
 
 function territoryStatus(territory: MapTerritory) {
@@ -26,13 +22,12 @@ function campaignHref(territory: MapTerritory) {
 
 export default function Home() {
   const { territories, player, error } = useGame();
-  const [selected, setSelected] = useState(0);
-  const territory = territories[selected];
-  const nextLevel = useMemo(() => territory?.levels.find((level) => level.unlocked && !level.completed), [territory]);
   const nextTerritory = useMemo(
     () => territories.find((item) => item.levels.some((level) => level.id === player?.nextLevel?.id)),
     [territories, player],
   );
+  const territory = nextTerritory ?? territories[0];
+  const nextLevel = useMemo(() => territory?.levels.find((level) => level.unlocked && !level.completed), [territory]);
   const lessonsDone = territories.reduce((total, item) => total + completedCount(item), 0);
   const lessonsTotal = territories.reduce((total, item) => total + item.lessonCount, 0);
 
@@ -52,9 +47,23 @@ export default function Home() {
       </section>
 
       <div className="realm-dashboard">
-        <section className="realm-map-panel" aria-labelledby="realm-map-title">
-          <div className="panel-heading"><div><p className="panel-overline">Ton parcours</p><h2 id="realm-map-title">{territory?.title ?? "Vue d’ensemble"}</h2></div><span className="map-coordinate">{territories.length} parcours</span></div>
-          <div className="realm-region-rail" aria-label="Choisir un territoire">{territories.map((item, index) => <button key={item.id} type="button" onClick={() => setSelected(index)} className={selected === index ? "region-tab region-tab-active" : "region-tab"} aria-pressed={selected === index} aria-label={`${item.title}${item.levels.some((level) => level.unlocked) ? "" : ", verrouillé"}`}><span>{String(index + 1).padStart(2, "0")}</span><strong>{item.title}</strong><small>{completedCount(item)}/{item.lessonCount}</small></button>)}</div>
+        <section className="parcours-section" aria-labelledby="parcours-title">
+          <div className="parcours-heading"><h2 id="parcours-title">Les parcours</h2><p>Chaque parcours ouvre un territoire de la campagne.</p></div>
+          {territories.length > 0 ? <div className="parcours-grid">
+            {territories.map((item, index) => {
+              const done = completedCount(item);
+              const locked = !item.levels.some((level) => level.unlocked);
+              const isNext = nextTerritory?.id === item.id;
+              const percent = item.lessonCount > 0 ? Math.round((done / item.lessonCount) * 100) : 0;
+              return <Link key={item.id} href={campaignHref(item)} className={`parcours-card${locked ? " parcours-card-locked" : ""}`}>
+                <div className="parcours-card-top"><span className="parcours-card-number">{String(index + 1).padStart(2, "0")}</span><span className={`parcours-card-status${isNext ? " is-next" : ""}`}>{isNext ? "À reprendre" : territoryStatus(item)}</span></div>
+                <h3>{item.title}</h3>
+                <p>{item.description}</p>
+                <div className="parcours-meter" aria-hidden="true"><span style={{ width: `${percent}%` }}/></div>
+                <div className="parcours-card-foot"><span>{done}/{item.lessonCount} leçons · {percent}%</span><span className="parcours-card-link">Voir la campagne →</span></div>
+              </Link>;
+            })}
+          </div> : <p className="service-state">La carte n’est pas disponible pour le moment. Réessaie dans un instant.</p>}
         </section>
 
         <aside className="quest-panel" aria-labelledby="quest-title">
@@ -63,25 +72,6 @@ export default function Home() {
           <div className="quest-panel-footer"><span>Ta progression</span><strong>{player?.completedLevels ?? lessonsDone} leçons terminées</strong></div>
         </aside>
       </div>
-
-      {territories.length > 0 && <section className="parcours-section" aria-labelledby="parcours-title">
-        <div className="parcours-heading"><h2 id="parcours-title">Les parcours</h2><p>Chaque parcours ouvre un territoire de la campagne.</p></div>
-        <div className="parcours-grid">
-          {territories.map((item, index) => {
-            const done = completedCount(item);
-            const locked = !item.levels.some((level) => level.unlocked);
-            const isNext = nextTerritory?.id === item.id;
-            const percent = item.lessonCount > 0 ? Math.round((done / item.lessonCount) * 100) : 0;
-            return <Link key={item.id} href={campaignHref(item)} className={`parcours-card${locked ? " parcours-card-locked" : ""}`}>
-              <div className="parcours-card-top"><span className="parcours-card-number">{String(index + 1).padStart(2, "0")}</span><span className={`parcours-card-status${isNext ? " is-next" : ""}`}>{isNext ? "À reprendre" : territoryStatus(item)}</span></div>
-              <h3>{item.title}</h3>
-              <p>{item.description}</p>
-              <div className="parcours-meter" aria-hidden="true"><span style={{ width: `${percent}%` }}/></div>
-              <div className="parcours-card-foot"><span>{done}/{item.lessonCount} leçons · {percent}%</span><span className="parcours-card-link">Voir la campagne →</span></div>
-            </Link>;
-          })}
-        </div>
-      </section>}
     </div>
     <GameNavigation current="castle"/>
   </main>;
