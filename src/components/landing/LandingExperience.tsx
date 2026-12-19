@@ -308,7 +308,7 @@ export function LandingExperience({ signedIn, siteName, courseCount, lessonCount
           <div className="xp-hero-pin">
             <div className="xp-hero-copy">
               <p className="xp-kicker xp-hero-reveal">{courseCount} parcours · {lessonCount} leçons · à ton rythme</p>
-              <h1 id="xp-title" className="xp-hero-title">L’IA s’apprend en pratiquant.</h1>
+              <h1 id="xp-title" className="xp-hero-title">Apprends l’IA en pratiquant.</h1>
               <p className="xp-hero-lede xp-hero-reveal">
                 Pars des bases, essaie une méthode sur un exercice et avance sur la carte à mesure que tu progresses.
               </p>
