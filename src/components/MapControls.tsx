@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useSyncExternalStore, type PointerEvent as ReactPointerEvent } from "react";
+import { useRef, type PointerEvent as ReactPointerEvent } from "react";
 
 type MapControlsProps = {
   onRecenter: () => void;
@@ -11,20 +11,6 @@ type MapControlsProps = {
   onToggleHelp: () => void;
 };
 
-function subscribeCoarse(callback: () => void) {
-  const query = window.matchMedia("(any-pointer: coarse)");
-  query.addEventListener("change", callback);
-  return () => query.removeEventListener("change", callback);
-}
-
-function getCoarse(): boolean {
-  return window.matchMedia("(any-pointer: coarse)").matches;
-}
-
-function getServerCoarse(): boolean {
-  return false;
-}
-
 export function MapControls({
   onRecenter,
   onZoomIn,
@@ -33,7 +19,6 @@ export function MapControls({
   helpOpen,
   onToggleHelp,
 }: MapControlsProps) {
-  const coarse = useSyncExternalStore(subscribeCoarse, getCoarse, getServerCoarse);
   const baseRef = useRef<HTMLDivElement>(null);
   const knobRef = useRef<HTMLDivElement>(null);
   const activePointer = useRef<number | null>(null);
@@ -57,6 +42,7 @@ export function MapControls({
   };
 
   const onPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
+    event.preventDefault();
     activePointer.current = event.pointerId;
     event.currentTarget.setPointerCapture(event.pointerId);
     updateJoystick(event);
@@ -89,22 +75,23 @@ export function MapControls({
       </div>
 
       <p className="map-hint" aria-hidden="true">
-        ZQSD marcher · glisser tourner · molette zoom
+        ZQSD ou joystick marcher · glisser tourner · molette zoom
       </p>
 
-      {coarse ? (
-        <div
-          className="map-joystick"
-          ref={baseRef}
-          role="presentation"
-          onPointerDown={onPointerDown}
-          onPointerMove={onPointerMove}
-          onPointerUp={release}
-          onPointerCancel={release}
-        >
-          <div className="map-joystick-knob" ref={knobRef} />
-        </div>
-      ) : null}
+      <div
+        className="map-joystick"
+        ref={baseRef}
+        role="presentation"
+        aria-label="Joystick pour diriger le personnage"
+        title="Joystick pour marcher"
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={release}
+        onPointerCancel={release}
+        onLostPointerCapture={release}
+      >
+        <div className="map-joystick-knob" ref={knobRef} />
+      </div>
 
       <button
         type="button"
@@ -125,9 +112,11 @@ export function MapControls({
             <dd>Marcher</dd>
             <dt>Maj</dt>
             <dd>Courir</dd>
-            <dt>Glisser</dt>
+            <dt>Joystick</dt>
+            <dd>Marcher : glisser la molette avec la souris ou le doigt.</dd>
+            <dt>Glisser la carte</dt>
             <dd>Tourner la caméra</dd>
-            <dt>Molette</dt>
+            <dt>Molette de la souris</dt>
             <dd>Zoomer</dd>
             <dt>Clic sur une dalle</dt>
             <dd>Aller à la leçon</dd>
@@ -136,7 +125,7 @@ export function MapControls({
             <dt>R</dt>
             <dd>Recentrer la caméra</dd>
             <dt>Tactile</dt>
-            <dd>Joystick pour marcher, glisser pour tourner, pincer pour zoomer, toucher une dalle.</dd>
+            <dd>Glisser pour tourner, pincer pour zoomer, toucher une dalle.</dd>
           </dl>
         </div>
       ) : null}

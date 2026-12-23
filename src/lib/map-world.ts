@@ -14,7 +14,7 @@ export type MapPalette = {
   sand: string;
 };
 
-export type MapLandmark = "castle" | "tower" | "mill" | "observatory";
+export type MapLandmark = "castle" | "tower" | "citadel" | "observatory";
 
 export type MapDecor = {
   trees: Array<{ x: number; z: number; scale: number; tone: number }>;
@@ -92,7 +92,7 @@ const PALETTES: MapPalette[] = [
   },
 ];
 
-const LANDMARKS: MapLandmark[] = ["castle", "tower", "mill", "observatory"];
+const LANDMARKS: MapLandmark[] = ["castle", "tower", "citadel", "observatory"];
 
 const WORLD_CACHE = new Map<string, MapWorld>();
 

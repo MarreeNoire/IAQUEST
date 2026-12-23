@@ -163,10 +163,11 @@ function Player({
   reducedMotion: boolean;
 }) {
   const group = useRef<THREE.Group>(null);
-  const leftLeg = useRef<THREE.Mesh>(null);
-  const rightLeg = useRef<THREE.Mesh>(null);
-  const leftArm = useRef<THREE.Mesh>(null);
-  const rightArm = useRef<THREE.Mesh>(null);
+  const body = useRef<THREE.Group>(null);
+  const leftLeg = useRef<THREE.Group>(null);
+  const rightLeg = useRef<THREE.Group>(null);
+  const leftArm = useRef<THREE.Group>(null);
+  const rightArm = useRef<THREE.Group>(null);
   const phase = useRef(0);
 
   useFrame((_, delta) => {
@@ -242,46 +243,111 @@ function Player({
     ] as const) {
       if (ref.current) ref.current.rotation.x = THREE.MathUtils.damp(ref.current.rotation.x, target, damp, dt);
     }
+    if (body.current) {
+      const bob = moved && !reducedMotion ? Math.abs(Math.sin(phase.current)) * 0.05 : 0;
+      body.current.position.y = THREE.MathUtils.damp(body.current.position.y, bob, damp, dt);
+    }
   });
 
   return (
-    <group ref={group}>
-      <mesh position={[0, 0.02, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-        <circleGeometry args={[0.55, 20]} />
-        <meshBasicMaterial color="#101E1A" transparent opacity={0.28} depthWrite={false} />
+    <group ref={group} scale={1.12}>
+      <mesh position={[0, 0.015, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+        <circleGeometry args={[0.52, 24]} />
+        <meshBasicMaterial color="#101E1A" transparent opacity={0.3} depthWrite={false} />
       </mesh>
-      <mesh ref={leftLeg} position={[-0.16, 0.42, 0]} castShadow>
-        <boxGeometry args={[0.16, 0.52, 0.2]} />
-        <meshStandardMaterial color="#3B4A6B" flatShading roughness={0.9} />
-      </mesh>
-      <mesh ref={rightLeg} position={[0.16, 0.42, 0]} castShadow>
-        <boxGeometry args={[0.16, 0.52, 0.2]} />
-        <meshStandardMaterial color="#3B4A6B" flatShading roughness={0.9} />
-      </mesh>
-      <mesh position={[0, 0.98, 0]} castShadow>
-        <capsuleGeometry args={[0.28, 0.46, 4, 10]} />
-        <meshStandardMaterial color={world.palette.accent} flatShading roughness={0.7} />
-      </mesh>
-      <mesh ref={leftArm} position={[-0.36, 1.04, 0]}>
-        <boxGeometry args={[0.14, 0.48, 0.16]} />
-        <meshStandardMaterial color={world.palette.accentSoft} flatShading roughness={0.8} />
-      </mesh>
-      <mesh ref={rightArm} position={[0.36, 1.04, 0]}>
-        <boxGeometry args={[0.14, 0.48, 0.16]} />
-        <meshStandardMaterial color={world.palette.accentSoft} flatShading roughness={0.8} />
-      </mesh>
-      <mesh position={[0, 1.5, 0]} castShadow>
-        <sphereGeometry args={[0.25, 16, 12]} />
-        <meshStandardMaterial color="#F0D7B4" flatShading roughness={0.8} />
-      </mesh>
-      <mesh position={[0, 1.72, 0]} castShadow>
-        <coneGeometry args={[0.34, 0.32, 8]} />
-        <meshStandardMaterial color={world.palette.leaf} flatShading roughness={0.9} />
-      </mesh>
-      <mesh position={[0, 1.42, 0.22]}>
-        <boxGeometry args={[0.1, 0.1, 0.08]} />
-        <meshStandardMaterial color="#3A2A1C" flatShading />
-      </mesh>
+      <group ref={body}>
+        <group ref={leftLeg} position={[-0.17, 0.6, 0]}>
+          <mesh position={[0, -0.23, 0]} castShadow>
+            <boxGeometry args={[0.2, 0.46, 0.22]} />
+            <meshStandardMaterial color="#3B4C63" flatShading roughness={0.9} />
+          </mesh>
+          <mesh position={[0, -0.52, 0.05]} castShadow>
+            <boxGeometry args={[0.23, 0.16, 0.32]} />
+            <meshStandardMaterial color="#4A3524" flatShading roughness={0.9} />
+          </mesh>
+        </group>
+        <group ref={rightLeg} position={[0.17, 0.6, 0]}>
+          <mesh position={[0, -0.23, 0]} castShadow>
+            <boxGeometry args={[0.2, 0.46, 0.22]} />
+            <meshStandardMaterial color="#3B4C63" flatShading roughness={0.9} />
+          </mesh>
+          <mesh position={[0, -0.52, 0.05]} castShadow>
+            <boxGeometry args={[0.23, 0.16, 0.32]} />
+            <meshStandardMaterial color="#4A3524" flatShading roughness={0.9} />
+          </mesh>
+        </group>
+
+        <mesh position={[0, 1.02, 0]} castShadow>
+          <capsuleGeometry args={[0.27, 0.34, 6, 12]} />
+          <meshStandardMaterial color={world.palette.accent} flatShading roughness={0.75} />
+        </mesh>
+        <mesh position={[0, 0.73, 0]} castShadow>
+          <cylinderGeometry args={[0.29, 0.33, 0.22, 12]} />
+          <meshStandardMaterial color={world.palette.accentSoft} flatShading roughness={0.85} />
+        </mesh>
+        <mesh position={[0, 0.84, 0]}>
+          <cylinderGeometry args={[0.3, 0.3, 0.09, 12]} />
+          <meshStandardMaterial color="#4A3524" flatShading roughness={0.9} />
+        </mesh>
+        <mesh position={[0, 0.84, 0.29]}>
+          <boxGeometry args={[0.11, 0.11, 0.05]} />
+          <meshStandardMaterial color={world.palette.accent} metalness={0.35} roughness={0.45} />
+        </mesh>
+        <mesh position={[0, 1.02, -0.31]} castShadow>
+          <boxGeometry args={[0.36, 0.42, 0.22]} />
+          <meshStandardMaterial color={world.palette.groundDark} flatShading roughness={0.95} />
+        </mesh>
+
+        <group ref={leftArm} position={[-0.35, 1.24, 0]}>
+          <mesh position={[0, -0.2, 0]} castShadow>
+            <boxGeometry args={[0.14, 0.42, 0.17]} />
+            <meshStandardMaterial color={world.palette.accentSoft} flatShading roughness={0.8} />
+          </mesh>
+          <mesh position={[0, -0.45, 0]} castShadow>
+            <sphereGeometry args={[0.085, 12, 10]} />
+            <meshStandardMaterial color="#F0D7B4" flatShading roughness={0.85} />
+          </mesh>
+        </group>
+        <group ref={rightArm} position={[0.35, 1.24, 0]}>
+          <mesh position={[0, -0.2, 0]} castShadow>
+            <boxGeometry args={[0.14, 0.42, 0.17]} />
+            <meshStandardMaterial color={world.palette.accentSoft} flatShading roughness={0.8} />
+          </mesh>
+          <mesh position={[0, -0.45, 0]} castShadow>
+            <sphereGeometry args={[0.085, 12, 10]} />
+            <meshStandardMaterial color="#F0D7B4" flatShading roughness={0.85} />
+          </mesh>
+        </group>
+
+        <mesh position={[0, 1.32, 0]} rotation={[Math.PI / 2, 0, 0]}>
+          <torusGeometry args={[0.24, 0.07, 8, 18]} />
+          <meshStandardMaterial color={world.palette.leaf} flatShading roughness={0.85} />
+        </mesh>
+        <mesh position={[0, 1.6, 0]} castShadow>
+          <sphereGeometry args={[0.25, 20, 16]} />
+          <meshStandardMaterial color="#F0D7B4" flatShading roughness={0.85} />
+        </mesh>
+        <mesh position={[-0.09, 1.62, 0.215]}>
+          <sphereGeometry args={[0.032, 10, 8]} />
+          <meshStandardMaterial color="#33261B" roughness={0.4} />
+        </mesh>
+        <mesh position={[0.09, 1.62, 0.215]}>
+          <sphereGeometry args={[0.032, 10, 8]} />
+          <meshStandardMaterial color="#33261B" roughness={0.4} />
+        </mesh>
+        <mesh position={[0, 1.56, 0.25]}>
+          <sphereGeometry args={[0.03, 8, 6]} />
+          <meshStandardMaterial color="#E3B990" roughness={0.7} />
+        </mesh>
+        <mesh position={[0, 1.66, -0.01]} scale={[1.04, 0.78, 1.04]} castShadow>
+          <sphereGeometry args={[0.25, 20, 14, 0, Math.PI * 2, 0, Math.PI * 0.56]} />
+          <meshStandardMaterial color={world.palette.leaf} flatShading roughness={0.85} />
+        </mesh>
+        <mesh position={[0, 1.68, 0.25]} castShadow>
+          <boxGeometry args={[0.34, 0.06, 0.22]} />
+          <meshStandardMaterial color={world.palette.leaf} flatShading roughness={0.85} />
+        </mesh>
+      </group>
     </group>
   );
 }
@@ -816,23 +882,111 @@ function Tower({ palette }: { palette: MapWorld["palette"] }) {
   );
 }
 
-function Mill({ palette }: { palette: MapWorld["palette"] }) {
+function Citadel({ palette }: { palette: MapWorld["palette"] }) {
+  const wood = "#5A3E2A";
+  const glass = "#FFD58A";
+  const towers: Array<[number, number]> = [
+    [-2.75, 1.85],
+    [2.75, 1.85],
+    [-2.75, -1.85],
+    [2.75, -1.85],
+  ];
+  const windows: Array<[number, number]> = [
+    [-1.5, 2.45],
+    [1.5, 2.45],
+  ];
   return (
     <group>
-      <mesh position={[0, 1.6, 0]}>
-        <boxGeometry args={[4.2, 3.2, 4.2]} />
+      {/* socle de pierre */}
+      <mesh position={[0, 0.3, 0]} castShadow receiveShadow>
+        <cylinderGeometry args={[4.9, 5.5, 0.6, 8]} />
+        <meshStandardMaterial color={palette.rock} flatShading roughness={0.98} />
+      </mesh>
+      {/* marches du portail */}
+      <mesh position={[0, 0.68, 3.65]} castShadow receiveShadow>
+        <boxGeometry args={[2.5, 0.24, 1.7]} />
+        <meshStandardMaterial color={palette.sand} flatShading roughness={0.95} />
+      </mesh>
+      <mesh position={[0, 0.84, 3.25]} castShadow receiveShadow>
+        <boxGeometry args={[2.1, 0.2, 0.9]} />
+        <meshStandardMaterial color={palette.rock} flatShading roughness={0.95} />
+      </mesh>
+      {/* donjon */}
+      <mesh position={[0, 2.05, 0]} castShadow receiveShadow>
+        <boxGeometry args={[5.2, 2.9, 4.1]} />
+        <meshStandardMaterial color={palette.sand} flatShading roughness={0.88} />
+      </mesh>
+      {/* bandeau de pierre sous le toit */}
+      <mesh position={[0, 3.45, 0]} castShadow>
+        <boxGeometry args={[5.55, 0.28, 4.45]} />
+        <meshStandardMaterial color={palette.rock} flatShading roughness={0.95} />
+      </mesh>
+      {/* toit du donjon */}
+      <mesh position={[0, 4.5, 0]} rotation={[0, Math.PI / 4, 0]} castShadow>
+        <coneGeometry args={[4.15, 1.85, 4]} />
+        <meshStandardMaterial color={palette.accent} flatShading roughness={0.82} />
+      </mesh>
+      {/* tours d'angle */}
+      {towers.map(([x, z]) => (
+        <group key={`${x}:${z}`} position={[x, 0, z]}>
+          <mesh position={[0, 2.35, 0]} castShadow receiveShadow>
+            <cylinderGeometry args={[0.86, 1.02, 3.5, 8]} />
+            <meshStandardMaterial color={palette.sand} flatShading roughness={0.9} />
+          </mesh>
+          <mesh position={[0, 4.35, 0]} castShadow>
+            <cylinderGeometry args={[1.08, 1.02, 0.36, 8]} />
+            <meshStandardMaterial color={palette.rock} flatShading roughness={0.95} />
+          </mesh>
+          <mesh position={[0, 5.35, 0]} castShadow>
+            <coneGeometry args={[1.18, 1.7, 8]} />
+            <meshStandardMaterial color={palette.accent} flatShading roughness={0.82} />
+          </mesh>
+        </group>
+      ))}
+      {/* tourelle centrale, sans mât ni croix */}
+      <mesh position={[0, 5.55, 0]} castShadow>
+        <cylinderGeometry args={[0.72, 0.9, 1.7, 8]} />
         <meshStandardMaterial color={palette.sand} flatShading roughness={0.9} />
       </mesh>
-      <mesh position={[0, 4.1, 0]} rotation={[0, Math.PI / 4, 0]}>
-        <coneGeometry args={[3.4, 2.2, 4]} />
-        <meshStandardMaterial color={palette.accent} flatShading roughness={0.8} />
+      <mesh position={[0, 7.05, 0]} castShadow>
+        <coneGeometry args={[1.05, 1.5, 8]} />
+        <meshStandardMaterial color={palette.accentSoft} flatShading roughness={0.82} />
       </mesh>
-      {[0, Math.PI / 2, Math.PI, (3 * Math.PI) / 2].map((rotation) => (
-        <mesh key={rotation} position={[0, 4.2, 2.2]} rotation={[0, 0, rotation]}>
-          <boxGeometry args={[0.16, 3.6, 0.16]} />
-          <meshStandardMaterial color={palette.leaf} flatShading roughness={0.9} />
-        </mesh>
+      {/* porte cochère */}
+      <mesh position={[0, 1.9, 2.1]} castShadow>
+        <boxGeometry args={[1.5, 2.4, 0.32]} />
+        <meshStandardMaterial color={palette.rock} flatShading roughness={0.95} />
+      </mesh>
+      <mesh position={[0, 1.6, 2.22]}>
+        <boxGeometry args={[1.14, 1.72, 0.24]} />
+        <meshStandardMaterial color={wood} flatShading roughness={0.92} />
+      </mesh>
+      <mesh position={[0, 2.46, 2.22]}>
+        <circleGeometry args={[0.57, 18, 0, Math.PI]} />
+        <meshStandardMaterial color={wood} flatShading roughness={0.92} side={THREE.DoubleSide} />
+      </mesh>
+      <mesh position={[0, 1.2, 2.36]}>
+        <sphereGeometry args={[0.11, 12, 10]} />
+        <meshStandardMaterial color={palette.accent} metalness={0.35} roughness={0.45} />
+      </mesh>
+      {/* fenêtres éclairées */}
+      {windows.map(([x, y]) => (
+        <group key={`${x}:${y}`} position={[x, y, 2.08]}>
+          <mesh position={[0, 0, -0.04]}>
+            <boxGeometry args={[0.62, 0.84, 0.1]} />
+            <meshStandardMaterial color={palette.rock} flatShading roughness={0.95} />
+          </mesh>
+          <mesh position={[0, 0, 0.06]}>
+            <boxGeometry args={[0.46, 0.68, 0.14]} />
+            <meshStandardMaterial color={glass} emissive="#FFB74D" emissiveIntensity={0.55} roughness={0.5} />
+          </mesh>
+        </group>
       ))}
+      {/* blason de la citadelle */}
+      <mesh position={[0, 3.45, 2.25]} rotation={[0, 0, Math.PI / 4]}>
+        <boxGeometry args={[0.28, 0.28, 0.12]} />
+        <meshStandardMaterial color={palette.accent} metalness={0.3} roughness={0.5} />
+      </mesh>
     </group>
   );
 }
@@ -866,7 +1020,7 @@ function Landmark({ world }: { world: MapWorld }) {
     <group position={[x, y, z]}>
       {world.landmark === "castle" ? <Castle palette={world.palette} /> : null}
       {world.landmark === "tower" ? <Tower palette={world.palette} /> : null}
-      {world.landmark === "mill" ? <Mill palette={world.palette} /> : null}
+      {world.landmark === "citadel" ? <Citadel palette={world.palette} /> : null}
       {world.landmark === "observatory" ? <Observatory palette={world.palette} /> : null}
     </group>
   );

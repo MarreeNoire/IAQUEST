@@ -671,7 +671,8 @@ img, svg { max-width: 100%; }
 .map-help dt { color: var(--terracotta); font: 700 11px var(--font-data); }
 .map-help dd { margin: 0; font-size: 12px; line-height: 1.4; }
 
-.map-joystick { position: relative; width: 112px; height: 112px; border: 1px solid rgb(226 181 78 / 55%); border-radius: 50%; background: rgb(11 25 21 / 62%); touch-action: none; }
+.map-joystick { position: relative; width: 112px; height: 112px; border: 1px solid rgb(226 181 78 / 55%); border-radius: 50%; background: rgb(11 25 21 / 62%); touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
+.map-joystick:active { cursor: grabbing; }
 .map-joystick-knob { position: absolute; top: 50%; left: 50%; width: 48px; height: 48px; margin: -24px 0 0 -24px; border: 1px solid #FFF3CF; border-radius: 50%; background: rgb(226 181 78 / 75%); pointer-events: none; }
 
 /* Écran intermédiaire : la mini-carte s'efface pour laisser respirer le titre. */
